@@ -17,7 +17,20 @@ public partial class App : Application
 {
     public static string cookie = string.Empty;
 
-    public static string Cookie
+
+
+    public static string CookieUpdateDate
+    {
+        get
+        {
+            var last = string.Empty;
+            var cookieFilePath = System.IO.Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "cookiefile");
+            if (System.IO.File.Exists(cookieFilePath))
+               last= System.IO.File.GetLastWriteTime(cookieFilePath).ToString("yyyy-MM-dd");
+            return last;
+        }
+    }
+    public static string CookieValue
     {
         get
         {

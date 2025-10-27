@@ -1,5 +1,9 @@
-﻿using HotelStatistics.MacUI.Model;
+﻿using Avalonia.Threading;
+using HotelStatistics.MacUI.Model;
 using HotelStatistics.MacUI.Views;
+using Material.Dialog;
+using Material.Dialog.Enums;
+using Material.Dialog.Icons;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -183,7 +187,36 @@ namespace HotelStatistics.MacUI
 
                 var data = System.Text.Json.JsonSerializer.Deserialize<ResonseData>(requestBody);
                 var responseString = $"{{\"message\": \"POST request received\", \"data\": {System.Text.Json.JsonSerializer.Serialize(data)}}}";
-                App.Cookie = data.Data;
+                App.CookieValue = data.Data;
+
+                try
+                {
+                    Dispatcher.UIThread.Post(() =>
+                    {
+                        try
+                        {
+
+                            DialogHelper.CreateAlertDialog(new AlertDialogBuilderParams
+                            {
+                                SupportingText = "已获取登录凭证",
+                                DialogIcon = DialogIconKind.Error,
+                                DialogButtons = DialogHelper.CreateSimpleDialogButtons(DialogButtonsEnum.Ok)
+                            }).ShowDialog(MainWindow.SELF);
+                        }
+                        catch (Exception e)
+                        {
+
+                            throw;
+                        };
+
+                    });
+                }
+                catch (Exception e)
+                {
+
+                    throw;
+                }
+
                 //MainView.ShowDialog("已获取登录凭证");
                 SendJsonResponse(response, responseString);
             }

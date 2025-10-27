@@ -26,9 +26,12 @@ public partial class MainViewModel : ViewModelBase
     public MainViewModel()
     {
         PreWeekHander();
+        lastUpdateCookieDate = App.CookieUpdateDate;
     }
     public bool RunStatus { get; set; }
 
+    [ObservableProperty]
+    private string lastUpdateCookieDate;
     /// <summary>
     /// 新增点评数
     /// </summary>
@@ -66,7 +69,7 @@ public partial class MainViewModel : ViewModelBase
         this.ReviewsProbability = null;
         this.SatisfiedProbability = null;
 
-        if (string.IsNullOrEmpty(App.Cookie))
+        if (string.IsNullOrEmpty(App.CookieValue))
         {
             ShowDialog("请更新登录凭证");
             return;
@@ -194,7 +197,7 @@ public partial class MainViewModel : ViewModelBase
             {
                 pageIndex++;
                 var requestJsonTemp = requestJson.Replace("$pageIndex$", pageIndex.ToString());
-                var response = await GetRespnseData(url, requestJsonTemp, App.Cookie);
+                var response = await GetRespnseData(url, requestJsonTemp, App.CookieValue);
 
                 Welcome<CheckOutData>? ordersItem = null;
                 try
@@ -264,7 +267,7 @@ public partial class MainViewModel : ViewModelBase
                 {
                     pageIndex++;
                     var requestJsonTemp = requestJsonChannelTemp.Replace("$pageIndex$", pageIndex.ToString());
-                    var response = await GetRespnseData(url, requestJsonTemp, App.Cookie);
+                    var response = await GetRespnseData(url, requestJsonTemp, App.CookieValue);
 
                     CommentTemplatesData? data = null;
                     try
