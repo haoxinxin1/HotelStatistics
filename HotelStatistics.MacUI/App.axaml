@@ -1,0 +1,15 @@
+<Application xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             x:Class="HotelStatistics.MacUI.App"
+             RequestedThemeVariant="Default"
+             xmlns:themes="clr-namespace:Material.Styles.Themes;assembly=Material.Styles"
+             xmlns:us="using:HotelStatistics.MacUI.Utils"
+             >
+  <Application.Resources>
+    <us:NumberValueConverter x:Key="NumberValueConverter"/>
+    <us:ProbabilityValueConverter x:Key="ProbabilityValueConverter"/>
+  </Application.Resources>
+    <Application.Styles>
+      <themes:MaterialTheme BaseTheme="Dark" PrimaryColor="Purple" SecondaryColor="Lime" />
+    </Application.Styles>
+</Application>

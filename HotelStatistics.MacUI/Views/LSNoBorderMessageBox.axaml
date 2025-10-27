@@ -1,0 +1,145 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+        mc:Ignorable="d" d:DesignWidth="800" d:DesignHeight="450"
+        x:Class="HotelStatistics.MacUI.LSNoBorderMessageBox"
+        Title="LSNoBorderMessageBox"
+         Background="Transparent"
+    BorderBrush="Transparent"
+    BorderThickness="0"
+        Icon="/logo.ico"
+    CanResize="False"
+    ExtendClientAreaChromeHints="NoChrome"
+    ExtendClientAreaTitleBarHeightHint="-1"
+    ExtendClientAreaToDecorationsHint="True"
+    KeyDown="LSNoBorderMessageBox_PreviewKeyDown"
+    ShowInTaskbar="False"
+    WindowStartupLocation="CenterScreen"
+    WindowState="Maximized"
+        >
+  <Grid>
+    <Border Background="Black" Opacity="0.2" />
+    <Grid Height="300" Background="White">
+      <Grid
+          Width="550"
+          Height="300"
+          HorizontalAlignment="Center"
+          VerticalAlignment="Center">
+        <Grid.RowDefinitions>
+          <RowDefinition />
+          <RowDefinition Height="2*" />
+          <RowDefinition />
+        </Grid.RowDefinitions>
+        <TextBlock
+            x:Name="title"
+            Grid.Row="0"
+            VerticalAlignment="Center"
+            FontSize="40"
+            FontWeight="Bold" />
+        <TextBlock
+            x:Name="mesage"
+            Grid.Row="1"
+            VerticalAlignment="Center"
+            FontSize="30"
+            TextWrapping="Wrap" />
+
+        <Grid Grid.Row="2">
+          <Button
+              x:Name="singleBtn"
+              Width="150"
+              Height="50"
+              HorizontalAlignment="Right"
+              VerticalAlignment="Center"
+              Click="ComfirmButton_Click"
+              IsVisible="False">
+            <Button.Template>
+              <ControlTemplate>
+                <Grid>
+                  <Border
+                      Background="SkyBlue"
+                      BorderBrush="Black"
+                      BorderThickness="3" />
+                  <TextBlock
+                      HorizontalAlignment="Stretch"
+                      VerticalAlignment="Stretch"
+                      Text="" />
+                  <TextBlock
+                      HorizontalAlignment="Center"
+                      VerticalAlignment="Center"
+                      FontSize="23"
+                      Text="{Binding $parent[Button].Content}" />
+                </Grid>
+              </ControlTemplate>
+            </Button.Template>
+          </Button>
+
+
+          <StackPanel
+              x:Name="doubleBtn"
+              HorizontalAlignment="Right"
+              VerticalAlignment="Center"
+              Orientation="Horizontal">
+            <Button
+                x:Name="comfirmBtn"
+                Width="150"
+                Height="50"
+                HorizontalAlignment="Right"
+                VerticalAlignment="Center"
+                Click="ComfirmButton_Click">
+              <Button.Template>
+                <ControlTemplate>
+                  <Grid>
+                    <Border
+                        Background="SkyBlue"
+                        BorderBrush="Black"
+                        BorderThickness="3" />
+                    <TextBlock
+                        HorizontalAlignment="Stretch"
+                        VerticalAlignment="Stretch"
+                        Text="" />
+                    <TextBlock
+                        HorizontalAlignment="Center"
+                        VerticalAlignment="Center"
+                        FontSize="23"
+                        Text="{Binding $parent[Button].Content}" />
+                  </Grid>
+                </ControlTemplate>
+              </Button.Template>
+            </Button>
+            <Button
+                x:Name="cancelBtn"
+                Width="150"
+                Height="50"
+                Margin="30,0,0,0"
+                HorizontalAlignment="Right"
+                VerticalAlignment="Center"
+                Click="CancelButton_Click">
+              <Button.Template>
+                <ControlTemplate>
+                  <Grid>
+                    <Border
+                        Background="White"
+                        BorderBrush="Black"
+                        BorderThickness="3" />
+                    <TextBlock
+                        HorizontalAlignment="Stretch"
+                        VerticalAlignment="Stretch"
+                        Text="" />
+                    <TextBlock
+                        HorizontalAlignment="Center"
+                        VerticalAlignment="Center"
+                        FontSize="23"
+                        Text="{Binding $parent[Button].Content}" />
+                  </Grid>
+                </ControlTemplate>
+              </Button.Template>
+            </Button>
+          </StackPanel>
+
+        </Grid>
+      </Grid>
+
+    </Grid>
+  </Grid>
+</Window>

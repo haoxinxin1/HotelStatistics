@@ -1,0 +1,49 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:vm="clr-namespace:HotelStatistics.MacUI.ViewModels"
+             mc:Ignorable="d" d:DesignWidth="800" d:DesignHeight="450"
+             x:Class="HotelStatistics.MacUI.Views.MainView"
+             xmlns:styles="clr-namespace:Material.Styles;assembly=Material.Styles"
+             x:DataType="vm:MainViewModel"
+             >
+
+  <Design.DataContext>
+    <!-- This only sets the DataContext for the previewer in an IDE,
+         to set the actual DataContext for runtime, set the DataContext property in code (look at App.axaml.cs) -->
+    <vm:MainViewModel />
+  </Design.DataContext>
+  <Grid RowDefinitions="50,50,150,*" Margin="20">
+    <StackPanel Spacing="5" Orientation="Horizontal" VerticalAlignment="Center" Grid.Row="0">
+      <DatePicker SelectedDate="{Binding StartDate}"></DatePicker>
+      <DatePicker SelectedDate="{Binding EndDate}"></DatePicker>
+      <Button Grid.Row="2" Margin="0,8" Command="{Binding PreWeekHanderCommand}">上周</Button>
+      <Button Grid.Row="2" Margin="0,8" Command="{Binding PreMonthHanderCommand}">上月</Button>
+    </StackPanel>
+
+    <Button Grid.Row="1" Command="{Binding CalculateCommand}">查询</Button>
+    <StackPanel  Grid.Row="2" Spacing="10" Margin="0,20,0,0">
+      <StackPanel Orientation="Horizontal" >
+        <TextBlock Text="退房单数" Margin="0,0,30,0" VerticalAlignment="Center"/>
+        <TextBlock Text="{Binding CheckOutCount,Converter={StaticResource NumberValueConverter}}" VerticalAlignment="Center" Name="checkOutCountTbox"/>
+      </StackPanel>
+      <StackPanel Orientation="Horizontal" >
+        <TextBlock Text="新增点评数" Margin="0,0,30,0" VerticalAlignment="Center"/>
+        <TextBlock Text="{Binding NewAddCount,Converter={StaticResource NumberValueConverter}}" VerticalAlignment="Center" Name="newAddCountTbox"/>
+      </StackPanel>
+      <StackPanel Orientation="Horizontal" >
+        <TextBlock Text="点评率" Margin="0,0,30,0" VerticalAlignment="Center"/>
+        <TextBlock Text="{Binding ReviewsProbability,Converter={StaticResource ProbabilityValueConverter}}" VerticalAlignment="Center" Name="reviewsProbabilityTbox"/>
+      </StackPanel>
+      <StackPanel Orientation="Horizontal" >
+        <TextBlock Text="其中5分" Margin="0,0,30,0" VerticalAlignment="Center"/>
+        <TextBlock Text="{Binding SatisfiedCount,Converter={StaticResource NumberValueConverter}}" VerticalAlignment="Center" Name="satisfiedTbox"/>
+      </StackPanel>
+      <StackPanel Orientation="Horizontal" >
+        <TextBlock Text="5分点评率" Margin="0,0,30,0" VerticalAlignment="Center"/>
+        <TextBlock Text="{Binding SatisfiedProbability,Converter={StaticResource ProbabilityValueConverter}}" VerticalAlignment="Center" Name="satisfiedProbabilityTbox"/>
+      </StackPanel>
+    </StackPanel>
+  </Grid>
+</UserControl>
