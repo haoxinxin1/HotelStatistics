@@ -1,0 +1,41 @@
+POST /ebkorderv2/api/order/domestic/allOrderList HTTP/1.1
+Host: ebooking.ctrip.com
+Connection: keep-alive
+Content-Length: 1652
+sec-ch-ua-platform: "Windows"
+X-Requested-With: XMLHttpRequest
+User-Agent: Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/141.0.0.0 Safari/537.36 Edg/141.0.0.0
+Accept: */*
+sec-ch-ua: "Microsoft Edge";v="141", "Not?A_Brand";v="8", "Chromium";v="141"
+Content-Type: application/json; charset=UTF-8
+sec-ch-ua-mobile: ?0
+Origin: https://ebooking.ctrip.com
+Sec-Fetch-Site: same-origin
+Sec-Fetch-Mode: cors
+Sec-Fetch-Dest: empty
+Referer: https://ebooking.ctrip.com/ebkorderv2/domestic/orderlist.html?microJump=true
+Accept-Encoding: gzip, deflate, br, zstd
+Accept-Language: zh-CN,zh;q=0.9
+Cookie: 
+{name:"EBK_CurrentLocale",value:""},
+{name:"CurrentLanguage",value:""},
+{name:"UBT_VID",value:""},
+{name:"GUID",value:""},
+{name:"_RGUID",value:""},
+{name:"Hm_lvt_a8d6737197d542432f4ff4abc6e06384=1760010198; 
+{name:"MKT_CKID",value:""}, 
+{name:"_ga",value:""},
+{name:"ibulocale",value:""},
+{name:"cookiePricesDisplayed",value:""},
+{name:"_ga_9BZF483VNQ",value:""},
+{name:"_ga_5DVRDQD429",value:""},
+{name:"_ga_B77BES1Z8Z",value:""}, 
+{name:"ibulanguage",value:""},
+{name:"nfes_isSupportWebP",value:""},
+{name:"_jzqco",value:""},
+{name:"logintype",value:""},
+{name:"randomkey",value:""}, 
+{name:"usertoken",value:""},
+{name:"usersign",value:""},
+{name:"imislogin",value:""},
+{name:"_bfa",value:""},

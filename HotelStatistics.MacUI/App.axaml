@@ -10,6 +10,7 @@
     <us:ProbabilityValueConverter x:Key="ProbabilityValueConverter"/>
   </Application.Resources>
     <Application.Styles>
+
       <themes:MaterialTheme BaseTheme="Dark" PrimaryColor="Purple" SecondaryColor="Lime" />
     </Application.Styles>
 </Application>

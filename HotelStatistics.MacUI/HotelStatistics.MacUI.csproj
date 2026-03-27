@@ -20,6 +20,7 @@
 
   <ItemGroup>
     <PackageReference Include="Avalonia" Version="$(AvaloniaVersion)" />
+    <PackageReference Include="Avalonia.Controls.DataGrid" Version="11.1.0" />
     <PackageReference Include="Avalonia.Themes.Fluent" Version="$(AvaloniaVersion)" />
     <PackageReference Include="Avalonia.Fonts.Inter" Version="$(AvaloniaVersion)" />
     <PackageReference Include="CommunityToolkit.Mvvm" Version="8.2.0" />
@@ -30,6 +31,7 @@
     <PackageReference Include="Material.Avalonia.DataGrid" Version="3.13.1" />
     <PackageReference Include="Material.Avalonia.Dialogs" Version="3.13.1" />
     <PackageReference Include="Material.Avalonia.TreeDataGrid" Version="3.13.1" />
+    <PackageReference Include="Microsoft.Data.Sqlite" Version="8.0.25" />
   </ItemGroup>
 
   <ItemGroup>
@@ -43,6 +45,9 @@
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </None>
     <None Update="RequestBody.json">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </None>
+    <None Update="RequestJson\ctGetHotelPriceCalendar.json">
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </None>
   </ItemGroup>

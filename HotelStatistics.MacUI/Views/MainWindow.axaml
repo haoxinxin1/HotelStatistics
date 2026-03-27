@@ -7,9 +7,15 @@
         mc:Ignorable="d" d:DesignWidth="800" d:DesignHeight="450"
         x:Class="HotelStatistics.MacUI.Views.MainWindow"
         Icon="/Assets/avalonia-logo.ico"
-        Title="HotelStatistics"
-        
-             Width="450"
-             Height="350">
-        <views:MainView />
+        Title="{Binding $self.Height}"
+        Width="850"
+        Height="600">
+  <TabControl SelectedIndex="1">
+    <TabItem Header="111">
+      <views:MainView />
+    </TabItem>
+    <TabItem Header="222">
+      <views:MultipleShop/>
+    </TabItem>
+  </TabControl>
 </Window>

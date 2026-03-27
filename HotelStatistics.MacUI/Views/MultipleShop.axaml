@@ -1,0 +1,77 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             mc:Ignorable="d" d:DesignWidth="800" d:DesignHeight="450"
+             
+             xmlns:vm="clr-namespace:HotelStatistics.MacUI.ViewModels"
+             xmlns:cv="clr-namespace:HotelStatistics.MacUI.Converter"
+             x:Class="HotelStatistics.MacUI.Views.MultipleShop"
+             x:DataType="vm:MultipleShopViewModel">
+  <UserControl.Resources>
+    <cv:MuitipleSeachDateCheckConverter x:Key="MSCC"/>
+  </UserControl.Resources>
+  <UserControl.Styles>
+    <Style Selector="ListBox.PriceLBox">
+      <Setter Property="ItemsPanel">
+        <Setter.Value>
+          <ItemsPanelTemplate>
+            <StackPanel Orientation="Horizontal" />
+          </ItemsPanelTemplate>
+        </Setter.Value>
+      </Setter>
+      <Setter Property="ItemTemplate">
+        <Setter.Value>
+          <DataTemplate>
+            <TextBlock Text="{Binding}"  VerticalAlignment="Center"/>
+          </DataTemplate>
+        </Setter.Value>
+      </Setter>
+    </Style>
+  </UserControl.Styles>
+  <Grid RowDefinitions="Auto,Auto,Auto,*">
+
+    <StackPanel Spacing="5" Orientation="Horizontal" VerticalAlignment="Center" Grid.Row="0">
+      <DatePicker SelectedDate="{Binding SeachStartDate}"></DatePicker>
+      <DatePicker SelectedDate="{Binding ContrastDate}"></DatePicker>
+      <RadioButton IsChecked="{Binding DateType,Converter={StaticResource MSCC},ConverterParameter=Week}">周</RadioButton>
+      <RadioButton IsChecked="{Binding DateType,Converter={StaticResource MSCC},ConverterParameter=Fortnight}">半月</RadioButton>
+      <RadioButton IsChecked="{Binding DateType,Converter={StaticResource MSCC},ConverterParameter=Month}">月</RadioButton>
+    </StackPanel>
+    <Button Grid.Row="1" Command="{Binding SeachCommand}">查询</Button>
+
+    <Grid ColumnDefinitions="200,*" Grid.Row="2">
+      <ListBox Classes="PriceLBox" ItemsSource="{Binding Dates}"  VerticalAlignment="Center" Grid.Column="1" >
+        <ListBox.ItemTemplate>
+          <DataTemplate>
+            <TextBlock Text="{Binding,StringFormat='MM-dd'}" Width="50"/>
+          </DataTemplate>
+        </ListBox.ItemTemplate>
+
+      </ListBox>
+    </Grid>
+
+
+    <ListBox Grid.Row="3" ItemsSource="{Binding StatisticsData}" x:DataType="vm:MultipleShopViewModel">
+      <ListBox.ItemTemplate>
+        <DataTemplate x:DataType="vm:MultipleShopStatistics">
+          <Grid ColumnDefinitions="200,*">
+            <TextBlock Text="{Binding ShopName}" VerticalAlignment="Center" HorizontalAlignment="Left"/>
+            <ListBox Classes="PriceLBox" ItemsSource="{Binding Prices}"  VerticalAlignment="Center" Grid.Column="1" HorizontalAlignment="Stretch" >
+              <ListBox.ItemTemplate>
+                <DataTemplate>
+                  <StackPanel>
+
+                    <TextBlock Text="{Binding Value}" Width="50"  VerticalAlignment="Stretch" />
+                    <TextBlock Text="{Binding History}" Width="50" Grid.Row="1" VerticalAlignment="Stretch"/>
+                  </StackPanel>
+                </DataTemplate>
+              </ListBox.ItemTemplate>
+            </ListBox>
+
+          </Grid>
+        </DataTemplate>
+      </ListBox.ItemTemplate>
+    </ListBox>
+  </Grid>
+</UserControl>

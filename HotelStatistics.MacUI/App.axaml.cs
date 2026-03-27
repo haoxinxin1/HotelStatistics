@@ -15,7 +15,8 @@ namespace HotelStatistics.MacUI;
 
 public partial class App : Application
 {
-    public static string cookie = string.Empty;
+    private static string cookie = string.Empty;
+    private static string cookieXC = string.Empty;
 
 
 
@@ -30,6 +31,9 @@ public partial class App : Application
             return last;
         }
     }
+    /// <summary>
+    /// https://ebooking.ctrip.com/home/mainland  酒店服务平台
+    /// </summary>
     public static string CookieValue
     {
         get
@@ -50,8 +54,30 @@ public partial class App : Application
             System.IO.File.WriteAllText(cookieFilePath, value);
             cookie = value;
         }
+    }
+    /// <summary>
+    /// https://hotels.ctrip.com/  携程官网
+    /// </summary>
+    public static string CookieValueXC
+    {
+        get
+        {
+            var cookieFilePath = System.IO.Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "cookiefileXC");
+            if (System.IO.File.Exists(cookieFilePath))
+                cookieXC = System.IO.File.ReadAllText(cookieFilePath);
+            return cookieXC;
+        }
+        set
+        {
 
-
+            var cookieFilePath = System.IO.Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "cookiefileXC");
+            if (!System.IO.File.Exists(cookieFilePath))
+            {
+                using var _ = System.IO.File.Create(cookieFilePath);
+            }
+            System.IO.File.WriteAllText(cookieFilePath, value);
+            cookieXC = value;
+        }
     }
     public override void Initialize()
     {

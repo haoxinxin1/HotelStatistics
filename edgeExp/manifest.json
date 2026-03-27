@@ -1,0 +1,42 @@
+{
+    "manifest_version": 3,
+    "name": "My Extension",
+    "version": "1.0.0",
+    "description": "This is a sample extension for Edge/Chrome.",
+    "icons": {
+        "48": "images/icon-48.png"
+    },
+    "permissions": [
+        "storage",
+        "activeTab",
+        "scripting",
+        "cookies",
+        "declarativeNetRequest",
+        "declarativeNetRequestWithHostAccess"
+    ],
+    "host_permissions": [
+        "https://ebooking.ctrip.com/*",
+        "https://ctrip.com/*",
+        "https://hotels.ctrip.com/*"
+    ],
+    "action": {
+        "default_popup": "popup.html",
+        "default_icon": {
+            "48": "images/icon-48.png"
+        }
+    },
+    "content_scripts": [
+        {
+            "matches": [
+                "<all_urls>"
+            ],
+            "js": [
+                "devtools.js",
+                "jquery.min.js"
+            ],
+            "json":[
+                "rule.json"
+            ]
+        }
+    ]
+}

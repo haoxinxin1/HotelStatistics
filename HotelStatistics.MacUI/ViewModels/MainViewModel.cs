@@ -15,6 +15,8 @@ using HotelStatistics.MacUI.Views;
 using System.Linq;
 using Avalonia.Controls;
 using CommunityToolkit.Mvvm.ComponentModel;
+using System.Net;
+using HotelStatistics.MacUI.Utils;
 
 namespace HotelStatistics.MacUI.ViewModels;
 
@@ -26,7 +28,7 @@ public partial class MainViewModel : ViewModelBase
     public MainViewModel()
     {
         PreWeekHander();
-        lastUpdateCookieDate = App.CookieUpdateDate;
+        LastUpdateCookieDate = App.CookieUpdateDate;
     }
     public bool RunStatus { get; set; }
 
@@ -71,7 +73,7 @@ public partial class MainViewModel : ViewModelBase
 
         if (string.IsNullOrEmpty(App.CookieValue))
         {
-            ShowDialog("请更新登录凭证");
+            ApplicationUtil.ShowDialog("请更新登录凭证");
             return;
         }
         var _ = Task.Run(() =>
@@ -85,12 +87,12 @@ public partial class MainViewModel : ViewModelBase
 
                     if (this.StartDate == default)
                     {
-                        ShowDialog("未输入开始日期1");
+                        ApplicationUtil.ShowDialog("未输入开始日期1");
                         return;
                     }
                     if (this.EndDate == default)
                     {
-                        ShowDialog($"未输入结束日期1");
+                        ApplicationUtil.ShowDialog($"未输入结束日期1");
                         return;
                     }
                     startDate = StartDate.ToString("yyyy-MM-dd");
@@ -99,13 +101,13 @@ public partial class MainViewModel : ViewModelBase
 
                     if (string.IsNullOrEmpty(startDate))
                     {
-                        ShowDialog($"未输入开始日期2");
+                        ApplicationUtil.ShowDialog($"未输入开始日期2");
                         return;
 
                     }
                     if (string.IsNullOrEmpty(endDate))
                     {
-                        ShowDialog($"未输入结束日期2");
+                        ApplicationUtil.ShowDialog($"未输入结束日期2");
                         return;
                     }
 
@@ -183,7 +185,7 @@ public partial class MainViewModel : ViewModelBase
             if (!System.IO.File.Exists(requestFilePath))
             {
 
-                ShowDialog($"未找到请求体文件allOrderList.json！");
+                ApplicationUtil.ShowDialog($"未找到请求体文件allOrderList.json！");
                 return;
             }
             var requestJson = System.IO.File.ReadAllText(requestFilePath);
@@ -193,12 +195,20 @@ public partial class MainViewModel : ViewModelBase
 
             var url = "https://ebooking.ctrip.com/ebkorderv2/api/order/domestic/allOrderList";
             var pageIndex = 0;
+
+
+            if (string.IsNullOrEmpty(App.CookieValue))
+            {
+                ApplicationUtil.ShowDialog("请更新登录凭证");
+                return ;
+            }
+
             while (true)
             {
                 pageIndex++;
                 var requestJsonTemp = requestJson.Replace("$pageIndex$", pageIndex.ToString());
-                var response = await GetRespnseData(url, requestJsonTemp, App.CookieValue);
-
+                var response = await InterUtils.GetRespnseData(url, requestJsonTemp, App.CookieValue);
+                if (response.StartsWith("<!doctype html>")) return;//未登录
                 Welcome<CheckOutData>? ordersItem = null;
                 try
                 {
@@ -207,7 +217,7 @@ public partial class MainViewModel : ViewModelBase
                 catch (Exception ex)
                 {
 
-                    ShowDialog($"数据转换错误:{ex.Message}");
+                    ApplicationUtil.ShowDialog($"数据转换错误:{ex.Message}");
 
                     return;
                 }
@@ -227,7 +237,7 @@ public partial class MainViewModel : ViewModelBase
         }
         catch (Exception e)
         {
-            ShowDialog($"获取退房单数失败:{e.Message}");
+            ApplicationUtil.ShowDialog($"获取退房单数失败:{e.Message}");
             return;
         }
         Debug.Write("over 获取退房单数");
@@ -247,7 +257,7 @@ public partial class MainViewModel : ViewModelBase
             if (!System.IO.File.Exists(requestFilePath))
             {
 
-                ShowDialog("未找到请求体文件getCommentTemplates.json！");
+                ApplicationUtil.ShowDialog("未找到请求体文件getCommentTemplates.json！");
                 return;
             }
             var requestJson = System.IO.File.ReadAllText(requestFilePath);
@@ -256,6 +266,11 @@ public partial class MainViewModel : ViewModelBase
             var url = "https://ebooking.ctrip.com/restapi/soa2/26353/getCommentList?_fxpcqlniredt=09031056217259711651&x-traceID=09031056217259711651-1761481750888-9125754";
 
 
+            if (string.IsNullOrEmpty(App.CookieValue))
+            {
+                ApplicationUtil.ShowDialog("请更新登录凭证");
+                return;
+            }
             var addNewCount = 0;//新增点评数
             var satisfiedCount = 0;//5分数量
                                    //channelSource=1:携程,channelSource=9:去哪,channelSource=8:同程旅行,channelSource=7:智行
@@ -267,8 +282,13 @@ public partial class MainViewModel : ViewModelBase
                 {
                     pageIndex++;
                     var requestJsonTemp = requestJsonChannelTemp.Replace("$pageIndex$", pageIndex.ToString());
-                    var response = await GetRespnseData(url, requestJsonTemp, App.CookieValue);
+                    var response = await InterUtils.GetRespnseData(url, requestJsonTemp, App.CookieValue);
+                    if (response.Contains("用户未登录"))
+                    {
+                        ApplicationUtil.ShowDialog($"请重新发送凭证");
+                        return;
 
+                    }
                     CommentTemplatesData? data = null;
                     try
                     {
@@ -283,7 +303,7 @@ public partial class MainViewModel : ViewModelBase
                     catch (Exception ex)
                     {
 
-                        ShowDialog($"数据转换错误:{ex.Message}");
+                        ApplicationUtil.ShowDialog($"数据转换错误:{ex.Message}");
 
                         return;
                     }
@@ -300,72 +320,12 @@ public partial class MainViewModel : ViewModelBase
         }
         catch (Exception e)
         {
-            ShowDialog($"获取新增点评数失败:{e.Message}");
+            ApplicationUtil.ShowDialog($"获取新增点评数失败:{e.Message}");
             return;
         }
     }
 
-    private async Task<string> GetRespnseData(string url, string requestBody, string cookie)
-    {
+    
 
-        var random = new Random();
-        using var httpClient = new HttpClient();
-        httpClient.DefaultRequestHeaders.UserAgent.ParseAdd(string.Format("Mozilla/5.0 (Windows NT 10.0; Win64; x64; rv:{0}.0) Gecko/20100101 Firefox/{0}.0", random.Next((DateTime.Today.Year - 2012) * 10 - 10, (DateTime.Today.Year - 2012) * 10)));
-        httpClient.DefaultRequestHeaders.Add("User-Agent", string.Format("Mozilla/5.0 (Windows NT 10.0; Win64; x64; rv:{0}.0) Gecko/20100101 Firefox/{0}.0", random.Next((DateTime.Today.Year - 2012) * 10 - 10, (DateTime.Today.Year - 2012) * 10)));
-
-        if (string.IsNullOrEmpty(cookie))
-        {
-            ShowDialog("请更新登录凭证");
-            return "";
-        }
-        httpClient.DefaultRequestHeaders.Add("Cookie", cookie);
-        //string requestJson = string.Empty;
-        //try
-        //{
-        //    requestJson = System.Text.Json.JsonSerializer.Serialize(requestBody);
-        //}
-        //catch (Exception)
-        //{
-
-        //}
-        var content = new StringContent(requestBody, Encoding.UTF8, "application/json");
-        var response = await httpClient.PostAsync(url, content);
-
-
-        // 读取返回结果
-        var responseContent = await response.Content.ReadAsStringAsync();
-
-        return responseContent;
-    }
-
-    public static void ShowDialog(string title)
-    {
-        try
-        {
-            Dispatcher.UIThread.Post(() =>
-            {
-                try
-                {
-
-                    DialogHelper.CreateAlertDialog(new AlertDialogBuilderParams
-                    {
-                        SupportingText = title,
-                        DialogIcon = DialogIconKind.Error,
-                        DialogButtons = DialogHelper.CreateSimpleDialogButtons(DialogButtonsEnum.Ok)
-                    }).ShowDialog(MainWindow.SELF);
-                }
-                catch (Exception e)
-                {
-
-                    throw;
-                };
-
-            });
-        }
-        catch (Exception e)
-        {
-
-            throw;
-        }
-    }
+    
 }

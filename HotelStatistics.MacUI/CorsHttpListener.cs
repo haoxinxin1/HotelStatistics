@@ -187,7 +187,21 @@ namespace HotelStatistics.MacUI
 
                 var data = System.Text.Json.JsonSerializer.Deserialize<ResonseData>(requestBody);
                 var responseString = $"{{\"message\": \"POST request received\", \"data\": {System.Text.Json.JsonSerializer.Serialize(data)}}}";
-                App.CookieValue = data.Data;
+
+                if (data == null)
+                {
+                    DialogHelper.CreateAlertDialog(new AlertDialogBuilderParams
+                    {
+                        SupportingText = "获取登录凭证失败",
+                        DialogIcon = DialogIconKind.Error,
+                        DialogButtons = DialogHelper.CreateSimpleDialogButtons(DialogButtonsEnum.Ok)
+                    }).ShowDialog(MainWindow.SELF);
+                    return;
+                }
+                if (data.Type == 0)
+                    App.CookieValue = data.Data;
+                else if (data.Type == 1)
+                    App.CookieValueXC = data.Data;
 
                 try
                 {
@@ -195,11 +209,10 @@ namespace HotelStatistics.MacUI
                     {
                         try
                         {
-
                             DialogHelper.CreateAlertDialog(new AlertDialogBuilderParams
                             {
                                 SupportingText = "已获取登录凭证",
-                                DialogIcon = DialogIconKind.Error,
+                                DialogIcon = DialogIconKind.Success,
                                 DialogButtons = DialogHelper.CreateSimpleDialogButtons(DialogButtonsEnum.Ok)
                             }).ShowDialog(MainWindow.SELF);
                         }
@@ -223,6 +236,13 @@ namespace HotelStatistics.MacUI
             catch
             {
                 SendJsonResponse(response, $"{{\"message\": \"POST request received\", \"body\": \"{requestBody}\"}}");
+                DialogHelper.CreateAlertDialog(new AlertDialogBuilderParams
+                {
+                    SupportingText = "获取登录凭证失败",
+                    DialogIcon = DialogIconKind.Error,
+                    DialogButtons = DialogHelper.CreateSimpleDialogButtons(DialogButtonsEnum.Ok)
+                }).ShowDialog(MainWindow.SELF);
+                return;
             }
         }
 
