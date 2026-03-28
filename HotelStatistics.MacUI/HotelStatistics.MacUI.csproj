@@ -32,6 +32,7 @@
     <PackageReference Include="Material.Avalonia.Dialogs" Version="3.13.1" />
     <PackageReference Include="Material.Avalonia.TreeDataGrid" Version="3.13.1" />
     <PackageReference Include="Microsoft.Data.Sqlite" Version="8.0.25" />
+    <PackageReference Include="NPOI" Version="2.7.6" />
   </ItemGroup>
 
   <ItemGroup>

@@ -5,11 +5,13 @@
              mc:Ignorable="d" d:DesignWidth="800" d:DesignHeight="450"
              
              xmlns:vm="clr-namespace:HotelStatistics.MacUI.ViewModels"
+             xmlns:v="clr-namespace:HotelStatistics.MacUI.Views"
              xmlns:cv="clr-namespace:HotelStatistics.MacUI.Converter"
              x:Class="HotelStatistics.MacUI.Views.MultipleShop"
              x:DataType="vm:MultipleShopViewModel">
   <UserControl.Resources>
     <cv:MuitipleSeachDateCheckConverter x:Key="MSCC"/>
+    <cv:ContrastDateVisibleConverter x:Key="CVC"/>
   </UserControl.Resources>
   <UserControl.Styles>
     <Style Selector="ListBox.PriceLBox">
@@ -29,49 +31,84 @@
       </Setter>
     </Style>
   </UserControl.Styles>
-  <Grid RowDefinitions="Auto,Auto,Auto,*">
+  <HeaderedContentControl>
+    <HeaderedContentControl.Header>
+      <Grid ColumnDefinitions="*,Auto">
+        <StackPanel Spacing="5" Orientation="Horizontal" VerticalAlignment="Center" Grid.Row="0">
+          <StackPanel Orientation="Horizontal">
+            <Label Content="查询日期" VerticalAlignment="Center" Margin="0,0,15,0"/>
+            <DatePicker SelectedDate="{Binding SeachStartDate}"></DatePicker>
+          </StackPanel>
+          <StackPanel Orientation="Horizontal"  >
+            <Label Content="对比日期" VerticalAlignment="Center"  Margin="0,0,15,0"/>
+            <DatePicker SelectedDate="{Binding ContrastDate}"></DatePicker>
+          </StackPanel>
+          <RadioButton IsChecked="{Binding DateType,Converter={StaticResource MSCC},ConverterParameter=Week}"  Margin="30,0,0,0">周</RadioButton>
+          <RadioButton IsChecked="{Binding DateType,Converter={StaticResource MSCC},ConverterParameter=Fortnight}">半月</RadioButton>
+          <RadioButton IsChecked="{Binding DateType,Converter={StaticResource MSCC},ConverterParameter=Month}">月</RadioButton>
 
-    <StackPanel Spacing="5" Orientation="Horizontal" VerticalAlignment="Center" Grid.Row="0">
-      <DatePicker SelectedDate="{Binding SeachStartDate}"></DatePicker>
-      <DatePicker SelectedDate="{Binding ContrastDate}"></DatePicker>
-      <RadioButton IsChecked="{Binding DateType,Converter={StaticResource MSCC},ConverterParameter=Week}">周</RadioButton>
-      <RadioButton IsChecked="{Binding DateType,Converter={StaticResource MSCC},ConverterParameter=Fortnight}">半月</RadioButton>
-      <RadioButton IsChecked="{Binding DateType,Converter={StaticResource MSCC},ConverterParameter=Month}">月</RadioButton>
-    </StackPanel>
-    <Button Grid.Row="1" Command="{Binding SeachCommand}">查询</Button>
 
-    <Grid ColumnDefinitions="200,*" Grid.Row="2">
-      <ListBox Classes="PriceLBox" ItemsSource="{Binding Dates}"  VerticalAlignment="Center" Grid.Column="1" >
+        </StackPanel>
+        <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Stretch" Margin="0,0,10,0">
+          <Button  Command="{Binding SeachCommand}" Width="30" Height="30" Margin="0,0,10,0" VerticalAlignment="Center">
+            <Button.Content>
+              <PathIcon Data="M933.602 831.47 721.175 617.262c-2.472-2.479-5.204-4.372-7.813-6.435 35.884-55.518 56.836-121.647 56.836-192.878 0-195.694-157.298-354.31-351.461-354.31-194.054 0-351.461 158.616-351.461 354.31 0 195.722 157.407 354.302 351.461 354.302 70.631 0 136.303-21.179 191.459-57.361 2.009 2.692 3.852 5.369 6.283 7.827l212.454 214.235c14.506 14.579 33.396 21.849 52.314 21.849 18.932 0 37.836-7.268 52.328-21.814C962.436 907.824 962.436 860.61 933.602 831.47M418.737 660.37c-132.562 0-240.468-108.767-240.468-242.421 0-133.634 107.907-242.428 240.468-242.428 132.561 0 240.467 108.794 240.467 242.428C659.204 551.602 551.298 660.37 418.737 660.37"
+                        Margin="0"
+                     Foreground="White"   VerticalAlignment="Center" HorizontalAlignment="Center" />
+            </Button.Content>
+          </Button>
+          <Button  Command="{Binding ExportCommand}" Width="30" Height="30" Padding="8" VerticalContentAlignment="Center" HorizontalContentAlignment="Center">
+            <Button.Content>
+              <PathIcon Data="M972.8 614.4c-30.72 0-51.2 20.48-51.2 51.2v61.44c0 107.52-5.12 194.56-204.8 194.56H307.2c-204.8 0-204.8-92.16-204.8-204.8v-256C87.04 302.08 163.84 266.24 256 256h5.12c30.72 0 51.2-20.48 51.2-51.2s-20.48-51.2-51.2-51.2H204.8C92.16 153.6 0 245.76 0 358.4v460.8C0 931.84 92.16 1024 204.8 1024h614.4c112.64 0 204.8-92.16 204.8-204.8V665.6c0-25.6-25.6-51.2-51.2-51.2zM179.2 640c0 51.2 10.24 102.4 25.6 148.48 56.32-168.96 215.04-291.84 399.36-291.84v66.56c0 25.6 15.36 51.2 40.96 66.56 10.24 5.12 20.48 10.24 30.72 10.24 15.36 0 30.72-5.12 40.96-15.36l281.6-220.16c15.36-15.36 25.6-35.84 25.6-61.44 0-20.48-10.24-46.08-25.6-56.32L716.8 66.56c-15.36-10.24-30.72-15.36-46.08-15.36-10.24 0-20.48 0-30.72 10.24-25.6 10.24-40.96 35.84-40.96 66.56v71.68c-230.4 0-419.84 194.56-419.84 440.32z m0 0"
+                        Margin="0"
+                     Foreground="White"   VerticalAlignment="Center" HorizontalAlignment="Center" />
+            </Button.Content>
+
+          </Button>
+        </StackPanel>
+      </Grid>
+    </HeaderedContentControl.Header>
+
+    <Grid RowDefinitions="Auto,*">
+      <Grid ColumnDefinitions="250,*" Grid.Row="0">
+        <ListBox Classes="PriceLBox" ItemsSource="{Binding Dates}"  VerticalAlignment="Center" Grid.Column="1" >
+          <ListBox.ItemTemplate>
+            <DataTemplate>
+              <TextBlock Text="{Binding,StringFormat='MM-dd'}" Width="50"/>
+            </DataTemplate>
+          </ListBox.ItemTemplate>
+
+        </ListBox>
+      </Grid>
+
+
+      <ListBox Grid.Row="1" ItemsSource="{Binding StatisticsData}" x:DataType="vm:MultipleShopViewModel">
         <ListBox.ItemTemplate>
-          <DataTemplate>
-            <TextBlock Text="{Binding,StringFormat='MM-dd'}" Width="50"/>
+          <DataTemplate x:DataType="vm:MultipleShopStatistics">
+            <Grid ColumnDefinitions="200,50,*">
+              <TextBlock Text="{Binding ShopName}" VerticalAlignment="Center" HorizontalAlignment="Left"/>
+              <StackPanel Grid.Column="1"   VerticalAlignment="Center" HorizontalAlignment="Center">
+
+                <TextBlock Text="查询数据" Width="100"  TextAlignment="Center" />
+                <TextBlock Text="历史数据" Width="100" TextAlignment="Center"/>
+              </StackPanel>
+              <ListBox Classes="PriceLBox" ItemsSource="{Binding Prices}"  VerticalAlignment="Center" Grid.Column="2" HorizontalAlignment="Stretch" >
+                <ListBox.ItemTemplate>
+                  <DataTemplate>
+                    <StackPanel>
+
+                      <TextBlock Text="{Binding Value}" Width="50"  VerticalAlignment="Stretch" />
+                      <TextBlock Text="{Binding History}" Width="50" VerticalAlignment="Stretch" />
+                    </StackPanel>
+                  </DataTemplate>
+                </ListBox.ItemTemplate>
+              </ListBox>
+
+            </Grid>
           </DataTemplate>
         </ListBox.ItemTemplate>
-
       </ListBox>
     </Grid>
-
-
-    <ListBox Grid.Row="3" ItemsSource="{Binding StatisticsData}" x:DataType="vm:MultipleShopViewModel">
-      <ListBox.ItemTemplate>
-        <DataTemplate x:DataType="vm:MultipleShopStatistics">
-          <Grid ColumnDefinitions="200,*">
-            <TextBlock Text="{Binding ShopName}" VerticalAlignment="Center" HorizontalAlignment="Left"/>
-            <ListBox Classes="PriceLBox" ItemsSource="{Binding Prices}"  VerticalAlignment="Center" Grid.Column="1" HorizontalAlignment="Stretch" >
-              <ListBox.ItemTemplate>
-                <DataTemplate>
-                  <StackPanel>
-
-                    <TextBlock Text="{Binding Value}" Width="50"  VerticalAlignment="Stretch" />
-                    <TextBlock Text="{Binding History}" Width="50" Grid.Row="1" VerticalAlignment="Stretch"/>
-                  </StackPanel>
-                </DataTemplate>
-              </ListBox.ItemTemplate>
-            </ListBox>
-
-          </Grid>
-        </DataTemplate>
-      </ListBox.ItemTemplate>
-    </ListBox>
-  </Grid>
+  </HeaderedContentControl>
+  
 </UserControl>
