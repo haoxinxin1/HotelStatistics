@@ -89,8 +89,8 @@
               <TextBlock Text="{Binding ShopName}" VerticalAlignment="Center" HorizontalAlignment="Left"/>
               <StackPanel Grid.Column="1"   VerticalAlignment="Center" HorizontalAlignment="Center">
 
-                <TextBlock Text="查询数据" Width="100"  TextAlignment="Center" />
-                <TextBlock Text="历史数据" Width="100" TextAlignment="Center"/>
+                <TextBlock Text="{Binding $parent[UserControl].DataContext.SeachStartDate,StringFormat='MM-dd'}" Width="100"  TextAlignment="Center" />
+                <TextBlock Text="{Binding $parent[UserControl].DataContext.ContrastDate,StringFormat='MM-dd'}" Width="100" TextAlignment="Center"/>
               </StackPanel>
               <ListBox Classes="PriceLBox" ItemsSource="{Binding Prices}"  VerticalAlignment="Center" Grid.Column="2" HorizontalAlignment="Stretch" >
                 <ListBox.ItemTemplate>

@@ -9,6 +9,8 @@ Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "HotelStatistics.MacUI", "Ho
 EndProject
 Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "HotelStatistics.MacUI.Desktop", "HotelStatistics.MacUI.Desktop\HotelStatistics.MacUI.Desktop.csproj", "{6A6EAFAD-D26E-43B1-B2B2-7BB6ED576DEF}"
 EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "HotelStatistics.WebApi", "HotelStatistics.WebApi\HotelStatistics.WebApi.csproj", "{1BE66A70-5604-4A0C-8D0A-7457F4740C24}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
@@ -27,6 +29,10 @@ Global
 		{6A6EAFAD-D26E-43B1-B2B2-7BB6ED576DEF}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{6A6EAFAD-D26E-43B1-B2B2-7BB6ED576DEF}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{6A6EAFAD-D26E-43B1-B2B2-7BB6ED576DEF}.Release|Any CPU.Build.0 = Release|Any CPU
+		{1BE66A70-5604-4A0C-8D0A-7457F4740C24}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{1BE66A70-5604-4A0C-8D0A-7457F4740C24}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{1BE66A70-5604-4A0C-8D0A-7457F4740C24}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{1BE66A70-5604-4A0C-8D0A-7457F4740C24}.Release|Any CPU.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE

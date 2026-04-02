@@ -1,0 +1,94 @@
+using HotelStatistics.WebApi.Jobs;
+using Quartz;
+using Serilog.Events;
+using Serilog;
+
+namespace HotelStatistics.WebApi
+{
+    public class Program
+    {
+        public static void Main(string[] args)
+        {
+
+
+
+            var builder = WebApplication.CreateBuilder(args);
+            // 添加 Quartz
+            builder.Services.AddQuartz(q =>
+            {
+                // 可选：配置线程池
+                q.SchedulerId = "WebApiScheduler";
+                q.SchedulerName = "Web API 后台调度器";
+
+                // 配置线程池
+                q.UseDefaultThreadPool(tp =>
+                {
+                    tp.MaxConcurrency = 10;
+                });
+
+                // 使用内存存储
+                q.UseInMemoryStore();
+
+                // 使用微软的 DI
+                q.UseMicrosoftDependencyInjectionJobFactory();
+
+                // 配置作业
+                var jobKey = new JobKey("LongRunningJob");
+                q.AddJob<LongRunningJob>(opts => opts
+                    .WithIdentity(jobKey)
+                    .StoreDurably()); // 持久化作业
+
+                // 配置触发器
+                q.AddTrigger(opts => opts
+                    .ForJob(jobKey)
+                    .WithIdentity("LongRunningJob-Trigger")
+                    // 立即启动
+#if !DEBUG
+                    .WithCronSchedule("0 0 12 * * ?")
+#endif
+                    .StartNow()
+                    );
+
+
+                //q.AddTrigger(opts => opts
+                //    .ForJob("CleanupJob")
+                //    .WithIdentity("CleanupJob-Trigger")
+                //    .WithCronSchedule("0 0 2 * * ?")); // 每天凌晨2点
+            });
+            // Add services to the container.
+            builder.Services.AddQuartzHostedService(options =>
+            {
+                options.WaitForJobsToComplete = true;
+                options.StartDelay = TimeSpan.FromSeconds(5); // 延迟启动
+                options.AwaitApplicationStarted = true;
+            });
+
+
+            builder.Services.AddControllers();
+
+
+
+            builder.Host.UseSerilog((context, configuration) =>
+    configuration.ReadFrom.Configuration(context.Configuration));
+            builder.Services.AddCors(options =>
+            {
+                options.AddPolicy("AllowAll", policy =>
+                {
+                    policy.AllowAnyOrigin()    // 允许所有来源
+                          .AllowAnyMethod()    // 允许所有HTTP方法
+                          .AllowAnyHeader();   // 允许所有请求头
+                });
+            });
+            var app = builder.Build();
+
+            // Configure the HTTP request pipeline.
+            app.UseSerilogRequestLogging();
+            app.UseAuthorization();
+            app.UseCors("AllowAll");
+
+            app.MapControllers();
+
+            app.Run();
+        }
+    }
+}
