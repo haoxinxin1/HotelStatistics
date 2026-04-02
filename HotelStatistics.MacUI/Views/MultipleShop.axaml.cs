@@ -9,6 +9,7 @@ public partial class MultipleShop : UserControl
     public MultipleShop()
     {
         InitializeComponent();
+        
         this.DataContext = new ViewModels.MultipleShopViewModel();
     }
 }

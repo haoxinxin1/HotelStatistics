@@ -14,7 +14,53 @@
     <cv:ContrastDateVisibleConverter x:Key="CVC"/>
   </UserControl.Resources>
   <UserControl.Styles>
-    <Style Selector="ListBox.PriceLBox">
+    <Style Selector="TemplatedControl.border">
+      <Setter Property="BorderBrush" Value="{DynamicResource MaterialSelectionColor}"/>
+      <Setter Property="BorderThickness" Value="1,1,0,0"/>
+    </Style>
+    <Style Selector="ListBox.notSelect">
+      <Style Selector="^ ListBoxItem">
+
+      </Style>
+      <Style Selector="^ ListBoxItem:pressed /template/ ContentPresenter#PART_ContentPresenter">
+        <Setter Property="Background" Value="{DynamicResource MaterialPaperColor}" />
+      </Style>
+      <Style Selector="^ ListBoxItem:selected">
+
+        <Style Selector="^ /template/ ContentPresenter#PART_ContentPresenter">
+          <Setter Property="Background" Value="{DynamicResource MaterialPaperColor}" />
+        </Style>
+
+        <!--  Selected Unfocused State  -->
+        <Style Selector="^ :not(:focus) /template/ ContentPresenter#PART_ContentPresenter">
+          <Setter Property="Background" Value="{DynamicResource MaterialPaperColor}" />
+        </Style>
+
+        <Style Selector="^:selected /template/ Border#PART_HoverEffect">
+          <Setter Property="Opacity" Value="0" />
+        </Style>
+        <!--  Selected PointerOver State  -->
+        <Style Selector="^ :pointerover /template/ ContentPresenter#PART_ContentPresenter">
+          <Setter Property="Background" Value="{DynamicResource MaterialPaperColor}" />
+        </Style>
+
+        <!--  Selected Pressed State  -->
+        <Style Selector="^ :pressed /template/ ContentPresenter#PART_ContentPresenter">
+          <Setter Property="Background" Value="{DynamicResource MaterialPaperColor}" />
+        </Style>
+      </Style>
+    </Style>
+    <Style Selector="ListBox.CompactItemBox">
+      <Style Selector="^ ListBoxItem">
+        <Setter  Property="Padding" Value="0"/>
+        <Setter  Property="Margin" Value="0"/>
+      </Style>
+    </Style>
+    <Style Selector="ListBox.HorizontalItemBox">
+      <Style Selector="^ ListBoxItem">
+        <Setter Property="BorderBrush" Value="{DynamicResource MaterialSelectionColor}"/>
+        <Setter Property="BorderThickness" Value="1,1,1,1"/>
+      </Style>
       <Setter Property="ItemsPanel">
         <Setter.Value>
           <ItemsPanelTemplate>
@@ -22,10 +68,13 @@
           </ItemsPanelTemplate>
         </Setter.Value>
       </Setter>
+    </Style>
+    <Style Selector="ListBox.DateBox">
+      <Setter Property="VerticalAlignment" Value="Top"/>
       <Setter Property="ItemTemplate">
         <Setter.Value>
           <DataTemplate>
-            <TextBlock Text="{Binding}"  VerticalAlignment="Center"/>
+            <TextBlock Text="{Binding,StringFormat='MM-dd'}" Width="50"  VerticalAlignment="Center"/>
           </DataTemplate>
         </Setter.Value>
       </Setter>
@@ -33,8 +82,8 @@
   </UserControl.Styles>
   <HeaderedContentControl>
     <HeaderedContentControl.Header>
-      <Grid ColumnDefinitions="*,Auto">
-        <StackPanel Spacing="5" Orientation="Horizontal" VerticalAlignment="Center" Grid.Row="0">
+      <Grid ColumnDefinitions="*,Auto" >
+        <StackPanel Spacing="5" Orientation="Horizontal" VerticalAlignment="Center" Grid.Row="0" >
           <StackPanel Orientation="Horizontal">
             <Label Content="查询日期" VerticalAlignment="Center" Margin="0,0,15,0"/>
             <DatePicker SelectedDate="{Binding SeachStartDate}"></DatePicker>
@@ -50,7 +99,7 @@
 
         </StackPanel>
         <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Stretch" Margin="0,0,10,0">
-          <Button  Command="{Binding SeachCommand}" Width="30" Height="30" Margin="0,0,10,0" VerticalAlignment="Center">
+          <Button  Command="{Binding SeachCommand}" Width="30" Height="30" Margin="0,0,10,0" VerticalAlignment="Center" >
             <Button.Content>
               <PathIcon Data="M933.602 831.47 721.175 617.262c-2.472-2.479-5.204-4.372-7.813-6.435 35.884-55.518 56.836-121.647 56.836-192.878 0-195.694-157.298-354.31-351.461-354.31-194.054 0-351.461 158.616-351.461 354.31 0 195.722 157.407 354.302 351.461 354.302 70.631 0 136.303-21.179 191.459-57.361 2.009 2.692 3.852 5.369 6.283 7.827l212.454 214.235c14.506 14.579 33.396 21.849 52.314 21.849 18.932 0 37.836-7.268 52.328-21.814C962.436 907.824 962.436 860.61 933.602 831.47M418.737 660.37c-132.562 0-240.468-108.767-240.468-242.421 0-133.634 107.907-242.428 240.468-242.428 132.561 0 240.467 108.794 240.467 242.428C659.204 551.602 551.298 660.37 418.737 660.37"
                         Margin="0"
@@ -69,46 +118,90 @@
       </Grid>
     </HeaderedContentControl.Header>
 
-    <Grid RowDefinitions="Auto,*">
-      <Grid ColumnDefinitions="250,*" Grid.Row="0">
-        <ListBox Classes="PriceLBox" ItemsSource="{Binding Dates}"  VerticalAlignment="Center" Grid.Column="1" >
-          <ListBox.ItemTemplate>
-            <DataTemplate>
-              <TextBlock Text="{Binding,StringFormat='MM-dd'}" Width="50"/>
-            </DataTemplate>
-          </ListBox.ItemTemplate>
+    <ScrollViewer  HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Auto">
 
-        </ListBox>
-      </Grid>
+      <StackPanel Margin="10,20,0,0">
+        <!--往期对比数据-->
+        <StackPanel>
+          <Grid ColumnDefinitions="200,*">
+            <Label Content="{Binding ContrastDate}"  VerticalAlignment="Stretch" HorizontalAlignment="Stretch"  BorderBrush="{DynamicResource MaterialSelectionColor}" BorderThickness="1,1,1,1"/>
+            <ListBox Classes="DateBox HorizontalItemBox CompactItemBox" ItemsSource="{Binding Dates}"  Grid.Column="1" VerticalAlignment="Stretch"></ListBox>
+          </Grid>
+          <ListBox  Padding="0" Margin="0" ItemsSource="{Binding StatisticsData}" x:DataType="vm:MultipleShopViewModel"  Classes="CompactItemBox notSelect" >
+            <ListBox.ItemTemplate>
+              <DataTemplate x:DataType="vm:MultipleShopStatistics">
+                <Grid ColumnDefinitions="200,*" >
+                  <Label Content="{Binding ShopName}" VerticalAlignment="Center" HorizontalAlignment="Stretch" Classes="border" BorderBrush="{DynamicResource MaterialSelectionColor}" BorderThickness="1,1,1,1"/>
+                  <ListBox Padding="0" Margin="0" VerticalAlignment="Stretch" Classes="HorizontalItemBox CompactItemBox border" ItemsSource="{Binding Prices}"  Grid.Column="2" HorizontalAlignment="Stretch" >
+                    <ListBox.ItemTemplate>
+                      <DataTemplate>
+                        <StackPanel>
+                          <TextBlock Text="{Binding History}" Width="50" VerticalAlignment="Stretch" HorizontalAlignment="Center" />
+                        </StackPanel>
+                      </DataTemplate>
+                    </ListBox.ItemTemplate>
+                  </ListBox>
+                </Grid>
+              </DataTemplate>
+            </ListBox.ItemTemplate>
+          </ListBox>
+        </StackPanel>
+
+        <!--查询日期-->
+        <StackPanel Margin="0,30,0,0">
+          <Grid ColumnDefinitions="200,*">
+            <Label Content="{Binding SeachStartDate}"  VerticalAlignment="Stretch" HorizontalAlignment="Stretch"  BorderBrush="{DynamicResource MaterialSelectionColor}" BorderThickness="1,1,1,1"/>
+            <ListBox Classes="DateBox HorizontalItemBox CompactItemBox" ItemsSource="{Binding Dates}" Grid.Column="1" VerticalAlignment="Stretch"></ListBox>
+          </Grid>
+          <ListBox  ItemsSource="{Binding StatisticsData}" x:DataType="vm:MultipleShopViewModel"  Classes="CompactItemBox notSelect" >
+            <ListBox.ItemTemplate>
+              <DataTemplate x:DataType="vm:MultipleShopStatistics">
+                <Grid ColumnDefinitions="200,*">
+                  <Label Content="{Binding ShopName}" VerticalAlignment="Center" HorizontalAlignment="Stretch" Classes="border" BorderBrush="{DynamicResource MaterialSelectionColor}" BorderThickness="1,1,1,1"/>
+                  <ListBox Classes="HorizontalItemBox CompactItemBox border" ItemsSource="{Binding Prices}"  VerticalAlignment="Stretch" Grid.Column="2" HorizontalAlignment="Stretch" >
+                    <ListBox.ItemTemplate>
+                      <DataTemplate>
+                        <StackPanel>
+                          <TextBlock Text="{Binding Value}" Width="50" VerticalAlignment="Stretch" HorizontalAlignment="Center" />
+                        </StackPanel>
+                      </DataTemplate>
+                    </ListBox.ItemTemplate>
+                  </ListBox>
+                </Grid>
+              </DataTemplate>
+            </ListBox.ItemTemplate>
+          </ListBox>
+        </StackPanel>
 
 
-      <ListBox Grid.Row="1" ItemsSource="{Binding StatisticsData}" x:DataType="vm:MultipleShopViewModel">
-        <ListBox.ItemTemplate>
-          <DataTemplate x:DataType="vm:MultipleShopStatistics">
-            <Grid ColumnDefinitions="200,50,*">
-              <TextBlock Text="{Binding ShopName}" VerticalAlignment="Center" HorizontalAlignment="Left"/>
-              <StackPanel Grid.Column="1"   VerticalAlignment="Center" HorizontalAlignment="Center">
 
-                <TextBlock Text="{Binding $parent[UserControl].DataContext.SeachStartDate,StringFormat='MM-dd'}" Width="100"  TextAlignment="Center" />
-                <TextBlock Text="{Binding $parent[UserControl].DataContext.ContrastDate,StringFormat='MM-dd'}" Width="100" TextAlignment="Center"/>
-              </StackPanel>
-              <ListBox Classes="PriceLBox" ItemsSource="{Binding Prices}"  VerticalAlignment="Center" Grid.Column="2" HorizontalAlignment="Stretch" >
-                <ListBox.ItemTemplate>
-                  <DataTemplate>
-                    <StackPanel>
-
-                      <TextBlock Text="{Binding Value}" Width="50"  VerticalAlignment="Stretch" />
-                      <TextBlock Text="{Binding History}" Width="50" VerticalAlignment="Stretch" />
-                    </StackPanel>
-                  </DataTemplate>
-                </ListBox.ItemTemplate>
-              </ListBox>
-
-            </Grid>
-          </DataTemplate>
-        </ListBox.ItemTemplate>
-      </ListBox>
-    </Grid>
+         <!--差异-->
+        <StackPanel Margin="0,30,0,0">
+          <Grid ColumnDefinitions="200,*">
+            <Label Content="对比昨日"  VerticalAlignment="Stretch" HorizontalAlignment="Stretch"  BorderBrush="{DynamicResource MaterialSelectionColor}" BorderThickness="1,1,1,1"/>
+            <ListBox Classes="DateBox HorizontalItemBox CompactItemBox" ItemsSource="{Binding Dates}" Grid.Column="1" VerticalAlignment="Stretch"></ListBox>
+          </Grid>
+          <ListBox  ItemsSource="{Binding StatisticsData}" x:DataType="vm:MultipleShopViewModel"  Classes="CompactItemBox notSelect" >
+            <ListBox.ItemTemplate>
+              <DataTemplate x:DataType="vm:MultipleShopStatistics">
+                <Grid ColumnDefinitions="200,*">
+                  <Label Content="{Binding ShopName}" VerticalAlignment="Center" HorizontalAlignment="Stretch" Classes="border" BorderBrush="{DynamicResource MaterialSelectionColor}" BorderThickness="1,1,1,1"/>
+                  <ListBox Classes="HorizontalItemBox CompactItemBox border" ItemsSource="{Binding Prices}"  VerticalAlignment="Stretch" Grid.Column="2" HorizontalAlignment="Stretch" >
+                    <ListBox.ItemTemplate>
+                      <DataTemplate>
+                        <StackPanel>
+                          <TextBlock Text="{Binding Diff}" Width="50" VerticalAlignment="Stretch" HorizontalAlignment="Center" />
+                        </StackPanel>
+                      </DataTemplate>
+                    </ListBox.ItemTemplate>
+                  </ListBox>
+                </Grid>
+              </DataTemplate>
+            </ListBox.ItemTemplate>
+          </ListBox>
+        </StackPanel>
+      </StackPanel>
+    </ScrollViewer>
   </HeaderedContentControl>
-  
+
 </UserControl>

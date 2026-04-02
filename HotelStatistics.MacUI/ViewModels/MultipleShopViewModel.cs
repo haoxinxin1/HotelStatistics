@@ -15,6 +15,8 @@ using System.Diagnostics;
 using System.Drawing;
 using System.IO;
 using System.Linq;
+using System.Net.Http;
+using System.Reflection.Metadata;
 using System.Text;
 using System.Threading.Tasks;
 using static System.Net.WebRequestMethods;
@@ -118,7 +120,7 @@ namespace HotelStatistics.MacUI.ViewModels
 
             foreach (var item in StatisticsData)
             {
-                sheet1.AddMergedRegion(new NPOI.SS.Util.CellRangeAddress(rowIndex, rowIndex+1,0,0));
+                sheet1.AddMergedRegion(new NPOI.SS.Util.CellRangeAddress(rowIndex, rowIndex + 1, 0, 0));
                 IRow row1 = sheet1.CreateRow(rowIndex++);
                 IRow row2 = sheet1.CreateRow(rowIndex++);
 
@@ -174,12 +176,19 @@ namespace HotelStatistics.MacUI.ViewModels
                 List<ShopPriceData> historyData = new List<ShopPriceData>();
                 if (ContrastDate.HasValue)
                 {
-                    var historyDataQuery = DBConnectionTools.GetData(SeachStartDate, SeachEndDate, ContrastDate.Value, ContrastDate.Value.AddDays(1));
-                    var en = historyDataQuery.GetAsyncEnumerator();
-                    while (await en.MoveNextAsync())
-                    {
-                        historyData.Add(en.Current);
-                    }
+                    using var httpClient = new HttpClient();
+
+                    var getParSeachEndDate = SeachEndDate.AddDays(1);
+                    var getContrastDate = ContrastDate.Value;
+                    var geturl = $"http://101.43.42.23:5000/XC/GetData?" +
+                        $"SeachStartDate={SeachStartDate.Year}-{SeachStartDate.Month}-{SeachStartDate.Day}&" +
+                        $"SeachEndDate={getParSeachEndDate.Year}-{getParSeachEndDate.Month}-{getParSeachEndDate.Month}&" +
+                        $"ContrastDate={getContrastDate.Year}-{getContrastDate.Month}-{getContrastDate.Day}";
+                    var response = await httpClient.GetAsync(geturl);
+                    var result = await response.Content.ReadAsStringAsync();
+                    var hotelPriceData = System.Text.Json.JsonSerializer.Deserialize<ResponseData<ShopPriceData[]>>(result);
+                    if (hotelPriceData != null && hotelPriceData.Data != null)
+                        historyData.AddRange(hotelPriceData.Data);
                 }
 
 
@@ -243,18 +252,6 @@ namespace HotelStatistics.MacUI.ViewModels
                             ader.History = historyData.FirstOrDefault(i => i.ShopId == item.id && i.Date == isd)?.Price;
                         }
                     }
-
-                    foreach (var price in sd.Prices)
-                    {
-                        await DBConnectionTools.Add(new ShopPriceData
-                        {
-                            ShopName = item.name,
-                            ShopId = item.id,
-                            Date = price.Date,
-                            Price = price.Value,
-                            InsertDate = DateTimeOffset.Now
-                        });
-                    }
                 });
                 await Task.WhenAll(tasks);
 
@@ -295,5 +292,14 @@ namespace HotelStatistics.MacUI.ViewModels
         public DateTimeOffset Date { get; set; }
         public double Value { get; set; }
         public double? History { get; set; }
+
+        public double? Diff
+        {
+            get
+            {
+                if(History==null || Value==0 || History ==0 )return null;
+                return Value-History;
+            }
+        }
     }
 }
