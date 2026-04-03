@@ -4,6 +4,11 @@ namespace HotelStatistics.WebApi.Utils
 {
     public class InterUtils
     {
+
+        public static async Task<string> GetRespnseData(string url, string requestBody)
+        {
+            return await GetRespnseData(url, requestBody, null);
+        }
         public static async Task<string> GetRespnseData(string url, string requestBody, string cookie)
         {
 

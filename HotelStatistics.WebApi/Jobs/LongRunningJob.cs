@@ -67,7 +67,7 @@ namespace HotelStatistics.WebApi.Jobs
         private async Task ProcessLongRunningTask(IJobExecutionContext context)
         {
             // 获取 JobDataMap 中的数据
-            var data = context.MergedJobDataMap;
+            //var data = context.MergedJobDataMap;
 
 
             var requestFilePath = System.IO.Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "RequestJson", "ctGetHotelPriceCalendar.json");

@@ -21,4 +21,8 @@
     <Folder Include="新文件夹\" />
   </ItemGroup>
 
+  <ItemGroup>
+    <ProjectReference Include="..\HotelStatistics.Tools\HotelStatistics.Tools.csproj" />
+  </ItemGroup>
+
 </Project>

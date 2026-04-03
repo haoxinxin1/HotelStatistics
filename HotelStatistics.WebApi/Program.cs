@@ -1,7 +1,8 @@
+using HotelStatistics.WebApi.Hubs;
 using HotelStatistics.WebApi.Jobs;
 using Quartz;
-using Serilog.Events;
 using Serilog;
+using Serilog.Events;
 
 namespace HotelStatistics.WebApi
 {
@@ -33,22 +34,38 @@ namespace HotelStatistics.WebApi
                 q.UseMicrosoftDependencyInjectionJobFactory();
 
                 // 配置作业
-                var jobKey = new JobKey("LongRunningJob");
+                var longRunningJobKey = new JobKey("LongRunningJob");
                 q.AddJob<LongRunningJob>(opts => opts
-                    .WithIdentity(jobKey)
+                    .WithIdentity(longRunningJobKey)
+                    .StoreDurably()); // 持久化作业
+
+
+                var getLoginStatusJobKey = new JobKey("GetLoginStatusJob");
+                q.AddJob<GetLoginStatusJob>(opts => opts
+                    .WithIdentity(getLoginStatusJobKey)
                     .StoreDurably()); // 持久化作业
 
                 // 配置触发器
                 q.AddTrigger(opts => opts
-                    .ForJob(jobKey)
+                    .ForJob(longRunningJobKey)
                     .WithIdentity("LongRunningJob-Trigger")
                     // 立即启动
 #if !DEBUG
                     .WithCronSchedule("0 0 12 * * ?")
 #endif
-                    .StartNow()
-                    );
+                    .StartNow());
 
+
+                q.AddTrigger(opts => opts
+                    .ForJob(getLoginStatusJobKey)
+                    .WithIdentity("GetLoginStatusJob-Trigger")
+                    // 立即启动
+#if !DEBUG
+                    .WithCronSchedule("0 0 12 * * ?")
+#else
+                    .WithCronSchedule("*/3 * * * * ? *")
+#endif
+                    .StartNow());
 
                 //q.AddTrigger(opts => opts
                 //    .ForJob("CleanupJob")
@@ -62,14 +79,13 @@ namespace HotelStatistics.WebApi
                 options.StartDelay = TimeSpan.FromSeconds(5); // 延迟启动
                 options.AwaitApplicationStarted = true;
             });
-
+            builder.Services.AddSignalR();
 
             builder.Services.AddControllers();
 
 
-
             builder.Host.UseSerilog((context, configuration) =>
-    configuration.ReadFrom.Configuration(context.Configuration));
+                configuration.ReadFrom.Configuration(context.Configuration));
             builder.Services.AddCors(options =>
             {
                 options.AddPolicy("AllowAll", policy =>
@@ -81,6 +97,7 @@ namespace HotelStatistics.WebApi
             });
             var app = builder.Build();
 
+            app.MapHub<NotificationLoginHub>("/notificationLoginHub");
             // Configure the HTTP request pipeline.
             app.UseSerilogRequestLogging();
             app.UseAuthorization();

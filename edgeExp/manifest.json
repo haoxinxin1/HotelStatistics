@@ -25,12 +25,16 @@
             "48": "images/icon-48.png"
         }
     },
+    "background":{
+        "service_worker": "background.js"
+    },
     "content_scripts": [
         {
             "matches": [
                 "<all_urls>"
             ],
             "js": [
+                "signalr.min.js",
                 "jquery.min.js",
                 "devtools.js"
             ],

@@ -131,12 +131,21 @@ async function sendFormData(url, formData) {
     }
 }
 $(() => {
+
+    $("#test").click(() => {
+        var data = chrome.cookies.get({
+            url: "https://hotels.ctrip.com/",
+            name: item.name
+        })
+        console.log(data);
+    });
     $("#switchUserButton2").click(() => {
+
         getCookiesXC().then(cookie => {
             console.log(cookie);
             var url = "http://101.43.42.23:5000/XC/Login";
             //url = "http://localhost:5093/XC/Login";
-            var data = "\""+cookie.replace(/"/g, '\\"') +"\"";
+            var data = "\"" + cookie.replace(/"/g, '\\"') + "\"";
 
             sendFormData(url, data).then(res => {
                 console.log(res)
