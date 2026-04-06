@@ -28,12 +28,8 @@ public partial class MainViewModel : ViewModelBase
     public MainViewModel()
     {
         PreWeekHander();
-        LastUpdateCookieDate = App.CookieUpdateDate;
     }
     public bool RunStatus { get; set; }
-
-    [ObservableProperty]
-    private string lastUpdateCookieDate;
     /// <summary>
     /// 新增点评数
     /// </summary>
@@ -71,11 +67,6 @@ public partial class MainViewModel : ViewModelBase
         this.ReviewsProbability = null;
         this.SatisfiedProbability = null;
 
-        if (string.IsNullOrEmpty(App.CookieValue))
-        {
-            ApplicationUtil.ShowDialog("请更新登录凭证");
-            return;
-        }
         var _ = Task.Run(() =>
         {
             try
@@ -111,8 +102,14 @@ public partial class MainViewModel : ViewModelBase
                         return;
                     }
 
-                    var t1 = Task.Run(() => GetCheckOutCount(startDate, endDate));
-                    var t2 = Task.Run(() => GetNewAddCount(startDate, endDate));
+                    var cookie = await App.GetCookieValueCtrip();
+                    if (string.IsNullOrEmpty(cookie))
+                    {
+                        ApplicationUtil.ShowDialog("请更新登录凭证", "北京王府井绿发智选假日酒店", "https://ebooking.ctrip.com/login/index");
+                        return;
+                    }
+                    var t1 = Task.Run(() => GetCheckOutCount(startDate, endDate, cookie));
+                    var t2 = Task.Run(() => GetNewAddCount(startDate, endDate, cookie));
 
                     Task.WaitAll(t1, t2);
 
@@ -176,7 +173,7 @@ public partial class MainViewModel : ViewModelBase
     /// <summary>
     /// 获取退房单数
     /// </summary>
-    private async Task GetCheckOutCount(string startDate, string endDate)
+    private async Task GetCheckOutCount(string startDate, string endDate,string cookie)
     {
         try
         {
@@ -197,18 +194,12 @@ public partial class MainViewModel : ViewModelBase
             var pageIndex = 0;
 
 
-            if (string.IsNullOrEmpty(App.CookieValue))
-            {
-                ApplicationUtil.ShowDialog("请更新登录凭证");
-                return ;
-            }
-
             while (true)
             {
                 pageIndex++;
                 var requestJsonTemp = requestJson.Replace("$pageIndex$", pageIndex.ToString());
-                var response = await InterUtils.GetRespnseData(url, requestJsonTemp, App.CookieValue);
-                if (response.StartsWith("<!doctype html>")) return;//未登录
+                var response = await Tools.HttpHelper.Post<string>(url, requestJsonTemp, cookie);
+                if (string.IsNullOrEmpty(response)|| response.StartsWith("<!doctype html>")) return;//未登录
                 Welcome<CheckOutData>? ordersItem = null;
                 try
                 {
@@ -248,7 +239,7 @@ public partial class MainViewModel : ViewModelBase
     /// <param name="startDate"></param>
     /// <param name="endDate"></param>
     /// <returns></returns>
-    private async Task GetNewAddCount(string startDate, string endDate)
+    private async Task GetNewAddCount(string startDate, string endDate, string cookie)
     {
         try
         {
@@ -265,12 +256,6 @@ public partial class MainViewModel : ViewModelBase
 
             var url = "https://ebooking.ctrip.com/restapi/soa2/26353/getCommentList?_fxpcqlniredt=09031056217259711651&x-traceID=09031056217259711651-1761481750888-9125754";
 
-
-            if (string.IsNullOrEmpty(App.CookieValue))
-            {
-                ApplicationUtil.ShowDialog("请更新登录凭证");
-                return;
-            }
             var addNewCount = 0;//新增点评数
             var satisfiedCount = 0;//5分数量
                                    //channelSource=1:携程,channelSource=9:去哪,channelSource=8:同程旅行,channelSource=7:智行
@@ -282,8 +267,8 @@ public partial class MainViewModel : ViewModelBase
                 {
                     pageIndex++;
                     var requestJsonTemp = requestJsonChannelTemp.Replace("$pageIndex$", pageIndex.ToString());
-                    var response = await InterUtils.GetRespnseData(url, requestJsonTemp, App.CookieValue);
-                    if (response.Contains("用户未登录"))
+                    var response = await Tools.HttpHelper.Post<string>(url, requestJsonTemp, cookie);
+                    if (string.IsNullOrEmpty(response)|| response.Contains("用户未登录"))
                     {
                         ApplicationUtil.ShowDialog($"请重新发送凭证");
                         return;

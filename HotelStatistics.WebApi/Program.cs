@@ -1,3 +1,5 @@
+using HotelStatistics.Tools;
+using HotelStatistics.Tools.ResponseData;
 using HotelStatistics.WebApi.Hubs;
 using HotelStatistics.WebApi.Jobs;
 using Quartz;
@@ -10,8 +12,8 @@ namespace HotelStatistics.WebApi
     {
         public static void Main(string[] args)
         {
-
-
+            ApplicationData.CookieCtrip.UpdateCookie();
+            ApplicationData.CookieXieCheng.UpdateCookie();
 
             var builder = WebApplication.CreateBuilder(args);
             // 添加 Quartz
@@ -56,16 +58,22 @@ namespace HotelStatistics.WebApi
                     .StartNow());
 
 
+                #region 推送登录的Cookie状态
+
+                q.AddTrigger(opts => opts
+                    .ForJob(getLoginStatusJobKey)
+                    .WithIdentity("GetLoginStatusJob-Trigger-Now")
+                    // 立即启动
+                    .WithSimpleSchedule(i=>i.WithIntervalInSeconds(1))
+                    .StartNow());
+
                 q.AddTrigger(opts => opts
                     .ForJob(getLoginStatusJobKey)
                     .WithIdentity("GetLoginStatusJob-Trigger")
                     // 立即启动
-#if !DEBUG
-                    .WithCronSchedule("0 0 12 * * ?")
-#else
-                    .WithCronSchedule("*/3 * * * * ? *")
-#endif
+                    .WithCronSchedule("0 0 0 * * ?")
                     .StartNow());
+                #endregion
 
                 //q.AddTrigger(opts => opts
                 //    .ForJob("CleanupJob")

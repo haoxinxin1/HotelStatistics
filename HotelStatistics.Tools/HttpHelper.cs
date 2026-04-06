@@ -9,15 +9,15 @@ namespace HotelStatistics.Tools
 {
     public class HttpHelper
     {
-        public static async Task<T?> Get<T>(string baseurl)
+        public static async Task<T?> Get<T>(string baseurl) where T : class
         {
             return await Get<T>(baseurl, string.Empty);
         }
-        public static async Task<T?> Get<T>(string baseurl,  params (string key, string value)[] paramter)
+        public static async Task<T?> Get<T>(string baseurl,  params (string key, string value)[] paramter) where T : class
         {
             return await Get<T>(baseurl, string.Empty, paramter);
         }
-        public static async Task<T?> Get<T>(string baseurl,string cookie,params (string key,string value)[] paramter)
+        public static async Task<T?> Get<T>(string baseurl,string cookie,params (string key,string value)[] paramter) where T:class
         {
             using var httpClient = new HttpClient();
             var query = System.Web.HttpUtility.ParseQueryString(string.Empty);
@@ -40,6 +40,8 @@ namespace HotelStatistics.Tools
                     $"response:{responseData}"));
                 return default(T);
             }
+
+            if (typeof(string) == typeof(T)) return responseData as T;
             try
             {
                 var result = System.Text.Json.JsonSerializer.Deserialize<T>(responseData);
@@ -74,7 +76,7 @@ namespace HotelStatistics.Tools
             }
             return  await Post<TOut>(url, content?.ReadAsStringAsync().Result ?? string.Empty, cookie);
         }
-        public static async Task<TOut?> Post< TOut>(string url, string requestBody, string cookie) where TOut : class
+        public static async Task<TOut?> Post<TOut>(string url, string requestBody, string cookie) where TOut : class
         {
 
             var random = new Random();
@@ -106,6 +108,10 @@ namespace HotelStatistics.Tools
                     ));
             }
             if (string.IsNullOrEmpty(responseContent)) return null;
+            if (typeof(string) == typeof(TOut)) return responseContent as TOut;
+
+
+
             try
             {
                 var res = System.Text.Json.JsonSerializer.Deserialize<TOut>(responseContent);

@@ -11,10 +11,10 @@
         Width="850"
         Height="600">
   <TabControl SelectedIndex="1">
-    <TabItem Header="功能1">
+    <TabItem Header="好评率">
       <views:MainView />
     </TabItem>
-    <TabItem Header="功能2">
+    <TabItem Header="竞价对比">
       <views:MultipleShop/>
     </TabItem>
   </TabControl>

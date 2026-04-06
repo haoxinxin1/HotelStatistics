@@ -5,25 +5,24 @@ using System.Text;
 using System.Text.Json.Serialization;
 using System.Threading.Tasks;
 
-namespace HotelStatistics.MacUI.Model
+namespace HotelStatistics.Tools.ResponseData
 {
-    internal class ResonseData
-    {
-        [JsonPropertyName("data")]
-        public string? Data { get; set; }
-        [JsonPropertyName("type")]
-
-        public int Type { get; set; }
-    }
-
     public class ResponseData
     {
+
+        [JsonPropertyName("code")]
         public int Code { get; set; }
+        [JsonPropertyName("message")]
         public string? Message { get; set; }
 
-        internal static ResponseData Success(string? msg = null)
+        public static ResponseData Failed(string? errMsg = null)
         {
-            return new ResponseData { Code = 0, Message = msg };
+            return new ResponseData { Code = 1, Message = errMsg };
+        }
+
+        public static ResponseData Success()
+        {
+            return new ResponseData { Code = 0, Message = string.Empty };
         }
     }
     public class ResponseData<T> : ResponseData where T : class
@@ -31,9 +30,10 @@ namespace HotelStatistics.MacUI.Model
         [JsonPropertyName("data")]
         public T? Data { get; set; }
 
-        internal static ResponseData<T> Success(T? t = null)
+        public static ResponseData<T> Success(T? t = null)
         {
             return new ResponseData<T> { Code = 0, Message = "获取成功", Data = t };
         }
+
     }
 }

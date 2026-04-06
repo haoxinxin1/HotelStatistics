@@ -7,13 +7,22 @@
         body {
             font-family: Arial, sans-serif;
             padding: 10px;
-            width: 150px; /* 增加宽度 */
+            width: 200px; /* 增加宽度 */
             margin: 0 auto; /* 居中对齐 */
         }
         .input-container {
             display: flex;
             align-items: center;
+            flex-direction:column;
             margin-bottom: 10px;
+        }
+        .linkContainer{
+            display: flex;
+            flex-direction: column;
+            margin-bottom: 30px;
+        }
+        .linkContainer>a{
+            margin: 0 10px;
         }
         input[type="text"] {
             flex: 1;
@@ -50,10 +59,15 @@
 </head>
 <body>
     <div class="input-container" >
+        <div class="linkContainer">
+            <a id="ebookingLk" href="https://ebooking.ctrip.com/login/index" >北京王府井绿发智选假日酒店</a>
+            <br/>
+            <a id="ctripLk" href="https://passport.ctrip.com/user/login?BackUrl=https%3A%2F%2Fwww.ctrip.com%2F#ctm_ref=c_ph_login_buttom">携程旅行</a>
+        </div>
         <button id="switchUserButton">发送登陆凭证</button>
-        <button id="switchUserButton2">发送登陆凭证</button>
-        <button id="test">发送登陆凭证</button>
-        
+        <div>
+            <span id="logSpan"></span>
+        </div>
     </div>
     <script src="signalr.min.js"></script>
     <script src="jquery.min.js"></script>

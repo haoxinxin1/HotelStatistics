@@ -1,4 +1,5 @@
 importScripts('signalr.min.js');
+
 const connection = new signalR.HubConnectionBuilder()
     .withUrl("http://localhost:5093/notificationLoginHub")
     .withAutomaticReconnect() // .NET 8 支持自动重连策略
@@ -12,10 +13,10 @@ connection.onreconnected((connectionId) => {
 connection.onclose(() => {
     console.log("连接已关闭。");
 });
-connection.on("ReceiveMessage", (user, message) => {
-    console.log(`${user}: ${message}`);
+connection.on("ReceiveMessageIsExpiredCount", (c) => {
+    console.log(`c: ${c}`);
      chrome.action.setBadgeText({
-        text: String(message)
+        text: String(c)
     });
 });
 connection.start();

@@ -3,6 +3,7 @@
              x:Class="HotelStatistics.MacUI.App"
              RequestedThemeVariant="Default"
              xmlns:themes="clr-namespace:Material.Styles.Themes;assembly=Material.Styles"
+             xmlns:materialIcons="clr-namespace:Material.Icons.Avalonia;assembly=Material.Icons.Avalonia"
              xmlns:us="using:HotelStatistics.MacUI.Utils"
              >
   <Application.Resources>
@@ -12,5 +13,6 @@
     <Application.Styles>
 
       <themes:MaterialTheme BaseTheme="Dark" PrimaryColor="Purple" SecondaryColor="Lime" />
+      <materialIcons:MaterialIconStyles />
     </Application.Styles>
 </Application>

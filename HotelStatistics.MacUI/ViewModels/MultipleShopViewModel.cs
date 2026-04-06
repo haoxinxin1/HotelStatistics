@@ -1,12 +1,18 @@
-﻿using CommunityToolkit.Mvvm.ComponentModel;
+﻿using Avalonia;
+using Avalonia.Controls;
+using Avalonia.Platform.Storage;
+using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using HotelStatistics.MacUI.Converter;
-using HotelStatistics.MacUI.DBModel;
 using HotelStatistics.MacUI.Model;
 using HotelStatistics.MacUI.Utils;
+using HotelStatistics.Tools.DBModel;
+using HotelStatistics.Tools.ResponseData;
 using NPOI.HSSF.UserModel;
 using NPOI.SS.Formula.Functions;
 using NPOI.SS.UserModel;
+using NPOI.XSSF.UserModel;
+using SixLabors.Fonts.Tables.AdvancedTypographic;
 using System;
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
@@ -19,7 +25,9 @@ using System.Net.Http;
 using System.Reflection.Metadata;
 using System.Text;
 using System.Threading.Tasks;
+using static System.Net.Mime.MediaTypeNames;
 using static System.Net.WebRequestMethods;
+using static System.Runtime.InteropServices.JavaScript.JSType;
 
 namespace HotelStatistics.MacUI.ViewModels
 {
@@ -31,21 +39,10 @@ namespace HotelStatistics.MacUI.ViewModels
     }
     public partial class MultipleShopViewModel : ViewModelBase
     {
-        private (string name, string id)[] hotelIds = new (string, string)[]
-        {
-            ("北京王府井绿发智选假日酒店","112903238"),
-            ("北京东直门智选假日酒店","436921"),
-            ("北京昆泰嘉华酒店","429533"),
-            ("北京朝阳门雅宝路亚朵酒店","48611068"),
-            ("北京天安门王府井步行街亚朵酒店","80949097"),
-            ("北京王府井天伦王朝酒店","419461"),
-            ("北京天伦松鹤大饭店","443694"),
-            ("北京丽亭酒店（王府井店）","425031"),
-
-        };
+        PriceData? selectPriceDataCache;
         public MultipleShopViewModel()
         {
-            foreach (var item in hotelIds)
+            foreach (var item in Tools.GlobalData.HotelIds)
             {
                 var adder = new MultipleShopStatistics
                 {
@@ -58,6 +55,17 @@ namespace HotelStatistics.MacUI.ViewModels
             {
                 if (args.PropertyName == nameof(SeachStartDate) || args.PropertyName == nameof(DateType))
                 {
+                    Dates.Clear();
+                    for (var i = SeachStartDate; i < SeachEndDate; i = i.AddDays(1))
+                    {
+                        Dates.Add(i);
+                    }
+                }
+                else if (args.PropertyName == nameof(SelectPriceData))
+                {
+                    if (SelectPriceData == null && selectPriceDataCache != null) SelectPriceData = selectPriceDataCache;
+
+                    else if (SelectPriceData != null) selectPriceDataCache = SelectPriceData;
                 }
             };
         }
@@ -83,75 +91,290 @@ namespace HotelStatistics.MacUI.ViewModels
             }
         }
         [ObservableProperty]
-        private DateTimeOffset? contrastDate;
+        private DateTimeOffset? contrastDate = DateTime.Now.AddDays(-1);
         [ObservableProperty]
-        private MultipleSeachDateType dateType = MultipleSeachDateType.Week;
-
+        private MultipleSeachDateType dateType = MultipleSeachDateType.Month;
+        [ObservableProperty]
+        private PriceData? selectPriceData;
         public ObservableCollection<MultipleShopStatistics> StatisticsData { get; set; } = new ObservableCollection<MultipleShopStatistics>();
 
         [RelayCommand]
-        public async Task Export()
+        private async Task CopyContrast(Visual visual)
+        {
+            if (visual == null) return;
+
+            var sb = new StringBuilder();
+            foreach (var shop in this.StatisticsData)
+            {
+                var innerSb = new StringBuilder();
+                innerSb.Append(shop.ShopName);
+                for (DateTimeOffset i = this.SeachStartDate; i < SeachEndDate; i = i.AddDays(1))
+                {
+                    var price = shop.Prices.FirstOrDefault(p => p.Date == i);
+                    if (price == null)
+                    {
+                        innerSb.Append("0");
+                    }
+                    else
+                    {
+                        innerSb.Append(price.History.ToString());
+                    }
+                    innerSb.Append("\t");
+                }
+                sb.AppendLine(innerSb.ToString());
+            }
+
+            await TopLevel.GetTopLevel(visual)?.Clipboard?.SetTextAsync(sb.ToString());
+        }
+        [RelayCommand]
+        private async Task CopyCurrent(Visual visual)
+        {
+            if (visual == null) return;
+
+
+            var sb = new StringBuilder();
+            foreach (var shop in this.StatisticsData)
+            {
+                var innerSb = new StringBuilder();
+                innerSb.Append($"{shop.ShopName}\t");
+                for (DateTimeOffset i = this.SeachStartDate; i <= SeachEndDate; i = i.AddDays(1))
+                {
+                    var price = shop.Prices.FirstOrDefault(p => p.Date == i);
+                    if (price == null)
+                    {
+                        innerSb.Append("0");
+                    }
+                    else
+                    {
+                        innerSb.Append(price.Value.ToString());
+                    }
+                    innerSb.Append("\t");
+                }
+                sb.AppendLine(innerSb.ToString());
+            }
+
+            await TopLevel.GetTopLevel(visual)?.Clipboard?.SetTextAsync(sb.ToString());
+        }
+        [RelayCommand]
+        private async Task Export(Visual visual)
         {
             var desktop = Environment.GetFolderPath(Environment.SpecialFolder.Desktop);
             var filePath = Path.Combine(desktop, $"{DateTime.Now.ToString("yy-MM-dd-HH")}.xls");
 
-            CreateSheetAndCell_BaseOne(filePath);
+
+            var topLevel = TopLevel.GetTopLevel(visual);
+            if (topLevel == null) return;
+
+
+
+            var file = await topLevel.StorageProvider.SaveFilePickerAsync(new FilePickerSaveOptions
+            {
+                Title = "保存 Excel 文件",
+                SuggestedFileName = $"{DateTime.Now.ToString("yy-MM-dd-HH")}竞价.xlsx",
+                DefaultExtension = ".xlsx",
+                ShowOverwritePrompt = true,
+                FileTypeChoices = GetExcelFileTypes()
+            });
+
+
+
+
+            CreateSheetAndCell_BaseOne(file?.Path?.LocalPath);
+        }
+
+
+        // 获取 Excel 文件类型过滤器
+        private List<FilePickerFileType> GetExcelFileTypes()
+        {
+            return new List<FilePickerFileType>
+        {
+            new FilePickerFileType("Excel 工作簿 (*.xlsx)")
+            {
+                Patterns = new[] { "*.xlsx" },
+                MimeTypes = new[] {
+                    "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
+                }
+            },
+            new FilePickerFileType("Excel 97-2003 工作簿 (*.xls)")
+            {
+                Patterns = new[] { "*.xls" },
+                MimeTypes = new[] {
+                    "application/vnd.ms-excel"
+                }
+            },
+            new FilePickerFileType("所有文件 (*.*)")
+            {
+                Patterns = new[] { "*.*" }
+            }
+        };
+        }
+        private void GenarateData(ISheet sheet, Dictionary<Type, ICellStyle> cellStyles, Func<DateTimeOffset?> headerDate, Action<PriceData, ICell, int, int> cellValue, ref int rowIndex)
+        {
+            var colInex = 0;
+
+            var row = sheet.CreateRow(rowIndex++);
+            var cell = row.CreateCell(colInex++);
+
+            var dateToWeekConverter = new DateToWeekConverter();
+            var hd = headerDate();
+            if (hd.HasValue)
+                cell.SetCellValue(hd.Value.ToString("yyyy/MM/dd"));//1
+            ICellStyle? deteCellStyle = null;
+            ICellStyle? numberCellStyle = null;
+            ICellStyle? stringCellStyle = null;
+            if (cellStyles.ContainsKey(typeof(DateTimeOffset))) deteCellStyle = cellStyles[typeof(DateTimeOffset)];
+            if (cellStyles.ContainsKey(typeof(double))) numberCellStyle = cellStyles[typeof(double)];
+            if (cellStyles.ContainsKey(typeof(string))) stringCellStyle = cellStyles[typeof(string)];
+
+
+            //日期
+            for (int i = 0; i < Dates.Count; i++)
+            {
+                var date = Dates[i];
+                cell = row.CreateCell(colInex++);
+
+                if (deteCellStyle != null)
+                    cell.CellStyle = deteCellStyle;
+                cell.SetCellValue(date.ToString("yyyy/MM/dd"));
+            }
+            //周
+            colInex = 1;
+            row = sheet.CreateRow(rowIndex++);
+            for (int i = 0; i < Dates.Count; i++)
+            {
+                var date = Dates[i];
+                cell = row.CreateCell(colInex++);
+                cell.CellStyle = stringCellStyle;
+                cell.SetCellValue(dateToWeekConverter.Convert(date, default, default, default)?.ToString());
+            }
+            //数据
+            foreach (var StatisticsDataItem in StatisticsData)
+            {
+                //店铺名
+                colInex = 0;
+                row = sheet.CreateRow(rowIndex);
+                cell = row.CreateCell(colInex++);
+                cell.CellStyle = stringCellStyle;
+                cell.SetCellValue(StatisticsDataItem.ShopName);
+                //价格
+                foreach (var date in Dates)
+                {
+                    cell = row.CreateCell(colInex);
+
+                    if (numberCellStyle != null)
+                        cell.CellStyle = numberCellStyle;
+
+
+                    var priceData = StatisticsDataItem.Prices.FirstOrDefault(i => i.Date == date);
+                    if (priceData == null) continue;
+
+                    cellValue(priceData, cell, rowIndex, colInex);
+                    colInex++;
+
+                }
+                rowIndex++;
+            }
+        }
+
+        public static string IndexToColumnLetter(int columnIndex)
+        {
+            if (columnIndex < 0)
+                throw new ArgumentException("列索引不能为负数", nameof(columnIndex));
+
+            columnIndex++; // 转换为1-based
+
+            string columnName = "";
+
+            while (columnIndex > 0)
+            {
+                int remainder = (columnIndex - 1) % 26;
+                columnName = (char)('A' + remainder) + columnName;
+                columnIndex = (columnIndex - 1) / 26;
+            }
+
+            return columnName;
         }
         private void CreateSheetAndCell_BaseOne(string filePathAndName)
         {
             if (string.IsNullOrEmpty(filePathAndName)) return;
 
-            //创建workbook，说白了就是在内存中创建一个Excel文件
-            IWorkbook workbook = new HSSFWorkbook();
-            //要添加至少一个sheet,没有sheet的excel是打不开的
+            var intervalRowNum = 2;//
+
+            IWorkbook workbook;
+            string fileExt = Path.GetExtension(filePathAndName).ToLower();
+            if (fileExt == ".xlsx") { workbook = new XSSFWorkbook(); } else if (fileExt == ".xls") { workbook = new HSSFWorkbook(); } else { workbook = null; }
+            ICellStyle style = workbook.CreateCellStyle();
+            IFont font = workbook.CreateFont();
+            font.FontName = "微软雅黑";
+
+
+
+            ICellStyle dateStyle = workbook.CreateCellStyle();
+            dateStyle.DataFormat = workbook.CreateDataFormat().GetFormat("yyyy-mm-dd");
+            dateStyle.Alignment = HorizontalAlignment.Center;  // 水平居中
+
+
+            ICellStyle numberStyle = workbook.CreateCellStyle();
+            numberStyle.DataFormat = workbook.CreateDataFormat().GetFormat("0");
+            numberStyle.Alignment = HorizontalAlignment.Center;  // 水平居中
+
+            ICellStyle stringStyle = workbook.CreateCellStyle();
+            stringStyle.WrapText = true;
+            stringStyle.Alignment = HorizontalAlignment.Center;  // 水平居中
+
+            var cellStyles = new Dictionary<Type, ICellStyle>
+            {
+                {typeof(DateTimeOffset) ,dateStyle},
+                {typeof(double) ,numberStyle},
+                {typeof(string) ,stringStyle},
+            };
+
+
+
             ISheet sheet1 = workbook.CreateSheet("sheet1");
 
+            sheet1.SetColumnWidth(0, 25 * 256);
 
-            var rowIndex = 0;
-            IRow rowDate = sheet1.CreateRow(rowIndex++);//添加第1行,注意行列的索引都是从0开始的
-            var dateIndex = 2;
-            foreach (var row in Dates)
+            for (int i = 0; i < Dates.Count; i++)
             {
-                var cell = rowDate.CreateCell(dateIndex++);
-                cell.SetCellValue(row.ToString("yy-MM-dd"));
+                sheet1.SetColumnWidth(i + 1, 15 * 256);  // 第2列宽度为15个字符
             }
 
 
-
-            foreach (var item in StatisticsData)
+            int rowINdex = 0;
+            GenarateData(sheet1, cellStyles, () => ContrastDate.Value, (p, c, ri, ci) =>
             {
-                sheet1.AddMergedRegion(new NPOI.SS.Util.CellRangeAddress(rowIndex, rowIndex + 1, 0, 0));
-                IRow row1 = sheet1.CreateRow(rowIndex++);
-                IRow row2 = sheet1.CreateRow(rowIndex++);
-
-                var priceIndex = 2;
-
-                var cellname = row1.CreateCell(0);
-                cellname.SetCellValue(item.ShopName);
-                var celldes1 = row1.CreateCell(1);
-                celldes1.SetCellValue("查询数据");
-                var celldes2 = row2.CreateCell(1);
-                celldes2.SetCellValue("历史数据");
-
-                foreach (var priceData in item.Prices)
-                {
-
-                    var cell1 = row1.CreateCell(priceIndex);
-                    cell1.SetCellValue(priceData.Value);
-                    var cell2 = row2.CreateCell(priceIndex++);
-                    if (priceData.History.HasValue)
-                        cell2.SetCellValue(priceData.History.Value);
-                }
-            }
-
+                if (p.History.HasValue)
+                    c.SetCellValue(p.History.Value);
+            }, ref rowINdex);
+            rowINdex = rowINdex + intervalRowNum;
+            GenarateData(sheet1, cellStyles, () => SeachStartDate, (p, c, ri, ci) =>
+            {
+                c.SetCellValue(p.Value);
+            }, ref rowINdex);
+            rowINdex = rowINdex + intervalRowNum;
+            GenarateData(sheet1, cellStyles, () => SeachStartDate, (p, c, ri, ci) =>
+            {
+                var colLetter = IndexToColumnLetter(ci);
+                var formula = $"{colLetter}{ri - 2 - intervalRowNum - Tools.GlobalData.HotelIds.Length + 1}-{colLetter}{ri - 2 * 2 - intervalRowNum * 2 - Tools.GlobalData.HotelIds.Length * 2 + 1}";
+                c.SetCellFormula(formula);
+            }, ref rowINdex);
 
 
 
 
             //写入文件
-            using (FileStream file = new FileStream(filePathAndName, FileMode.Create))
+            try
             {
-                workbook.Write(file);
+
+                using (FileStream file = new FileStream(filePathAndName, FileMode.Create))
+                {
+                    workbook.Write(file);
+                }
+            }
+            catch (Exception e)
+            {
+                ApplicationUtil.ShowDialog($"写入文件失败:{e.Message}");
             }
 
         }
@@ -160,11 +383,6 @@ namespace HotelStatistics.MacUI.ViewModels
         private async Task Seach()
         {
 
-            Dates.Clear();
-            for (var i = SeachStartDate; i < SeachEndDate; i = i.AddDays(1))
-            {
-                Dates.Add(i);
-            }
 
             foreach (var item in StatisticsData)
             {
@@ -180,7 +398,7 @@ namespace HotelStatistics.MacUI.ViewModels
 
                     var getParSeachEndDate = SeachEndDate.AddDays(1);
                     var getContrastDate = ContrastDate.Value;
-                    var geturl = $"http://101.43.42.23:5000/XC/GetData?" +
+                    var geturl = $"{Tools.GlobalData.BaseServerUrl}XC/GetData?" +
                         $"SeachStartDate={SeachStartDate.Year}-{SeachStartDate.Month}-{SeachStartDate.Day}&" +
                         $"SeachEndDate={getParSeachEndDate.Year}-{getParSeachEndDate.Month}-{getParSeachEndDate.Month}&" +
                         $"ContrastDate={getContrastDate.Year}-{getContrastDate.Month}-{getContrastDate.Day}";
@@ -205,19 +423,19 @@ namespace HotelStatistics.MacUI.ViewModels
 
 
                 var url = "https://m.ctrip.com/restapi/soa2/28820/ctGetHotelPriceCalendar?_fxpcqlniredt=09031056217259711651&x-traceID=09031056217259711651-1774439245637-1726504";
-                var pageIndex = 0;
 
-
-                if (string.IsNullOrEmpty(App.CookieValueXC))
+                var cookie = await App.GetCookieValueXC();
+                if (string.IsNullOrEmpty(cookie))
                 {
-                    ApplicationUtil.ShowDialog("请更新登录凭证 3FE105195834");
+
+                    ApplicationUtil.ShowDialog("请更新登录凭证 3FE105195834", "携程登录网页", "https://passport.ctrip.com/user/login?BackUrl=https%3A%2F%2Fwww.ctrip.com%2F#ctm_ref=c_ph_login_buttom");
                     return;
                 }
 
-                var tasks = hotelIds.Select(async item =>
+                var tasks = Tools.GlobalData.HotelIds.Select(async item =>
                 {
                     var requestData = requestJson.Replace("$hotelIds$", item.id);
-                    var response = await InterUtils.GetRespnseData(url, requestData, App.CookieValueXC);
+                    var response = await InterUtils.GetRespnseData(url, requestData, cookie);
                     HotelPriceData? hotelPriceData = null;
                     try
                     {
@@ -297,8 +515,8 @@ namespace HotelStatistics.MacUI.ViewModels
         {
             get
             {
-                if(History==null || Value==0 || History ==0 )return null;
-                return Value-History;
+                if (History == null || Value == 0 || History == 0) return null;
+                return Value - History;
             }
         }
     }

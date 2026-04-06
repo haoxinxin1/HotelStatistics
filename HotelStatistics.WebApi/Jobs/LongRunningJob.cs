@@ -1,5 +1,7 @@
-﻿using HotelStatistics.WebApi.DataModel;
-using HotelStatistics.WebApi.DBModel;
+﻿using HotelStatistics.Tools;
+using HotelStatistics.Tools.DBModel;
+using HotelStatistics.Tools.Model;
+using HotelStatistics.WebApi.DataModel;
 using HotelStatistics.WebApi.Utils;
 using Quartz;
 using System.Linq;
@@ -78,35 +80,20 @@ namespace HotelStatistics.WebApi.Jobs
                 return;
             }
             var requestJson = System.IO.File.ReadAllText(requestFilePath);
-            requestJson = requestJson.Replace("$dateStart$", DateTime.Now.ToString("yyyy-MM-dd")).Replace("$dateEnd$", DateTime.Now.AddMonths(1).ToString("yyyy-MM-dd"));
+            requestJson = requestJson.Replace("$dateStart$", DateTime.Now.ToString("yyyy-MM-dd")).Replace("$dateEnd$", DateTime.Now.AddMonths(1).AddDays(10).ToString("yyyy-MM-dd"));
             var url = "https://m.ctrip.com/restapi/soa2/28820/ctGetHotelPriceCalendar?_fxpcqlniredt=09031056217259711651&x-traceID=09031056217259711651-1774439245637-1726504";
-            var pageIndex = 0;
 
-
-            if (string.IsNullOrEmpty(ApplicationData.CookieValueXC))
+            var isExp=await ApplicationData.CookieXieCheng.IsExpired();
+            if (!isExp)
             {
                 _logger.LogInformation("请更新登录凭证 3FE105195834.json！", DateTime.Now);
                 return;
             }
-
-            (string name, string id)[] hotelIds = new (string, string)[]
-           {
-            ("北京王府井绿发智选假日酒店","112903238"),
-            ("北京东直门智选假日酒店","436921"),
-            ("北京昆泰嘉华酒店","429533"),
-            ("北京朝阳门雅宝路亚朵酒店","48611068"),
-            ("北京天安门王府井步行街亚朵酒店","80949097"),
-            ("北京王府井天伦王朝酒店","419461"),
-            ("北京天伦松鹤大饭店","443694"),
-            ("北京丽亭酒店（王府井店）","425031"),
-
-           };
-
             var insertDBdata = new System.Collections.Concurrent.ConcurrentBag<ShopPriceData>();
-            var tasks = hotelIds.Select(async item =>
+            var tasks = GlobalData.HotelIds.Select(async item =>
             {
                 var requestData = requestJson.Replace("$hotelIds$", item.id);
-                var response = await InterUtils.GetRespnseData(url, requestData, ApplicationData.CookieValueXC);
+                var response = await InterUtils.GetRespnseData(url, requestData, ApplicationData.CookieXieCheng.ToString());
                 HotelPriceData? hotelPriceData = null;
                 try
                 {

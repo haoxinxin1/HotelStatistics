@@ -1,4 +1,8 @@
-﻿using Avalonia.Threading;
+﻿using Avalonia.Controls;
+using Avalonia.Input;
+using Avalonia.Media;
+using Avalonia;
+using Avalonia.Threading;
 using HotelStatistics.MacUI.Views;
 using Material.Dialog;
 using Material.Dialog.Enums;
@@ -41,6 +45,29 @@ namespace HotelStatistics.MacUI.Utils
 
                 throw;
             }
+        }
+        public static async void  ShowDialog(string title,string cotent,string url)
+        {
+            var linkButton = new HyperlinkButton
+            {
+                Content = cotent,
+                NavigateUri = new Uri(url),
+                Cursor = new Cursor(StandardCursorType.Hand),
+                HorizontalAlignment = Avalonia.Layout.HorizontalAlignment.Left,
+                Background = Brushes.Transparent,
+                Foreground = Brushes.DodgerBlue,
+                BorderThickness = new Thickness(0)
+            };
+
+            var result = await DialogHelper.CreateCustomDialog(
+               new CustomDialogBuilderParams
+               {
+                   SupportingText = "登录凭证失效",
+                   Content= linkButton,
+                   DialogIcon = DialogIconKind.Error,
+                   DialogButtons = DialogHelper.CreateSimpleDialogButtons(DialogButtonsEnum.Ok)
+               }
+           ).Show();
         }
     }
 }

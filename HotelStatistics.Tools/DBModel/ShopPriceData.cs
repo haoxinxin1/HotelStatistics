@@ -1,32 +1,29 @@
-﻿using CommunityToolkit.Mvvm.ComponentModel;
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
 using System.Text.Json.Serialization;
 using System.Threading.Tasks;
 
-namespace HotelStatistics.MacUI.DBModel
+namespace HotelStatistics.Tools.DBModel
 {
-
-
-    public class ShopPriceData:DBBaseModel
+    public class ShopPriceData : DBBaseModel
     {
         public ShopPriceData()
         {
-            ShopName=string.Empty;
+            ShopName = string.Empty;
             ShopId = string.Empty;
         }
-
+        
         [JsonPropertyName("shopId")]
         public string ShopId { get; set; }
         [JsonPropertyName("shopName")]
-        public string ShopName{get; set; }
+        public string ShopName { get; set; }
         [JsonPropertyName("price")]
-        public double Price{get; set; }
+        public double Price { get; set; }
         [JsonPropertyName("date")]
-        public DateTimeOffset Date{get; set; }
+        public DateTimeOffset Date { get; set; }
         [JsonPropertyName("insertDate")]
-        public DateTimeOffset InsertDate{get; set; }
+        public DateTimeOffset InsertDate { get; set; }
     }
 }

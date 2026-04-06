@@ -1,5 +1,5 @@
-﻿using HotelStatistics.WebApi.DBModel;
-using HotelStatistics.WebApi.ExchangeData;
+﻿using HotelStatistics.Tools.DBModel;
+using HotelStatistics.Tools.ResponseData;
 using HotelStatistics.WebApi.Utils;
 using Microsoft.AspNetCore.Mvc;
 
@@ -15,14 +15,14 @@ namespace HotelStatistics.WebApi.Controllers
         {
             _logger = logger;
         }
-        [HttpPost("Login")]
-        [RequestSizeLimit(100 * 1024 * 1024)] // 100MB
-        public ResponseData Login([FromBody] string token)
-        {
-            ApplicationData.CookieValueXC = token;
-            _logger.LogInformation(DateTime.Now.ToString()+"\t"+ ApplicationData.CookieValueXC);
-            return ResponseData.Success(ApplicationData.CookieValueXC);
-        }
+        //[HttpPost("Login")]
+        //[RequestSizeLimit(100 * 1024 * 1024)] // 100MB
+        //public ResponseData Login([FromBody] string token)
+        //{
+        //    ApplicationData.CookieValueXC = token;
+        //    _logger.LogInformation(DateTime.Now.ToString()+"\t"+ ApplicationData.CookieValueXC);
+        //    return ResponseData.Success(ApplicationData.CookieValueXC);
+        //}
 
         [HttpGet("GetData")]
         public async Task<ResponseData> GetData([FromQuery] DateTimeOffset SeachStartDate, [FromQuery] DateTimeOffset SeachEndDate, [FromQuery] DateTimeOffset ContrastDate)

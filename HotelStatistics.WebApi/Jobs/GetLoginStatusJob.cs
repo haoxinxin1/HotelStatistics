@@ -1,4 +1,5 @@
-﻿using HotelStatistics.WebApi.Hubs;
+﻿using HotelStatistics.Tools;
+using HotelStatistics.WebApi.Hubs;
 using Microsoft.AspNetCore.SignalR;
 using Quartz;
 
@@ -16,9 +17,11 @@ namespace HotelStatistics.WebApi.Jobs
         }
         public async Task Execute(IJobExecutionContext context)
         {
-            var round = new Random();
-           
-            await hubContext.Clients.All.SendAsync("ReceiveMessage", "1", round.Next(0, 2));
+            var cookieCtripIsExpired = await ApplicationData.CookieCtrip.IsExpired();
+            var cookieXieChengIsExpired = await ApplicationData.CookieXieCheng.IsExpired();
+
+            var c = new bool[] { cookieCtripIsExpired , cookieXieChengIsExpired }.Where(i=>!i).Count();
+            await hubContext.Clients.All.SendAsync("ReceiveMessageIsExpiredCount",c);
         }
     }
 }

@@ -4,7 +4,7 @@ using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 
-namespace HotelStatistics.MacUI.DBModel
+namespace HotelStatistics.Tools.DBModel
 {
     public abstract class DBBaseModel
     {

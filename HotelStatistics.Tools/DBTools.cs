@@ -1,23 +1,25 @@
-﻿using HotelStatistics.MacUI.DBModel;
-using HotelStatistics.MacUI.ViewModels;
-using Microsoft.Data.Sqlite;
-using System;
+﻿using System;
 using System.Collections.Generic;
-using System.Data;
 using System.Data.Common;
+using System.Data;
 using System.Linq;
 using System.Reflection;
 using System.Runtime.CompilerServices;
 using System.Text;
 using System.Threading.Tasks;
-using System.Xml.Linq;
+using Microsoft.Data.Sqlite;
+using HotelStatistics.Tools.DBModel;
+using HotelStatistics.Tools.Model;
+using System.Net;
+using System.Text.Json;
 
-namespace HotelStatistics.MacUI.Utils
+namespace HotelStatistics.Tools
 {
-    internal static class DBConnectionTools
+    public static class DBTools
     {
+
         private static string ConnectStr = string.Empty;
-        static DBConnectionTools()
+        static DBTools()
         {
             var connectionString = new SqliteConnectionStringBuilder()
             {
@@ -79,7 +81,61 @@ namespace HotelStatistics.MacUI.Utils
             return dic;
         }
 
-        public static async IAsyncEnumerable<ShopPriceData> GetData(DateTimeOffset beginDate, DateTimeOffset endDate,DateTimeOffset beginInsertDate, DateTimeOffset endInsertDate)
+
+        public static async Task AddCookies(CookieData[] cookieDatas)
+        {
+            try
+            {
+
+                var date=DateTime.Now;
+                using var connection = await GetDBConnectionAsync();
+                using var transaction = connection.BeginTransaction();
+                const string insertSql = @"
+                INSERT INTO CookieData (
+                    Domain, ExpirationDate, HostOnly, HttpOnly, Name, Path, 
+                    SameSite, Secure, Session, StoreId, Value, CreatedAt, UpdatedAt,GroupName
+                ) VALUES (
+                    @Domain, @ExpirationDate, @HostOnly, @HttpOnly, @Name, @Path,
+                    @SameSite, @Secure, @Session, @StoreId, @Value, 
+                    @CreatedAt, @UpdatedAt,@GroupName
+                )";
+                foreach (var cookie in cookieDatas)
+                {
+                    cookie.CreatedAt = date;
+                    cookie.UpdatedAt = date;
+                    var command = connection.CreateCommand();
+                    command.CommandText = insertSql;
+                    command.Transaction = transaction;
+                    command.Parameters.AddRange(ConvertToParameters(cookie).ToArray());
+                    command.ExecuteNonQuery();
+                }
+                transaction.Commit();
+            }
+            catch (Exception e)
+            {
+                LogTools.LogErrorAction.Invoke($"插入时异常,信息:{e.Message},cookieDatas:{JsonSerializer.Serialize(cookieDatas)}");
+            }
+
+        }
+
+        public static async IAsyncEnumerable<CookieData> GetCookies(string group)
+        {
+            var sql = "WITH RecentUpdatedAt AS ( SELECT UpdatedAt FROM CookieData WHERE groupName=@groupName ORDER BY UpdatedAt DESC LIMIT 1 ) SELECT c.* FROM CookieData c CROSS JOIN RecentUpdatedAt r WHERE c.UpdatedAt = r.UpdatedAt ORDER BY c.Id;";
+            using var conn = await GetDBConnectionAsync();
+
+            var command = conn.CreateCommand();
+            command.CommandText = sql;
+            command.Parameters.Add(new SqliteParameter("@groupName", SqliteType.Text) { Value = group });
+            using var reader = await command.ExecuteReaderAsync();
+            var result=new List<CookieData>();
+            while (await reader.ReadAsync())
+            {
+                yield return GenerateDataForReader<CookieData>(reader);
+            }
+
+        } 
+
+        public static async IAsyncEnumerable<ShopPriceData> GetData(DateTimeOffset beginDate, DateTimeOffset endDate, DateTimeOffset beginInsertDate, DateTimeOffset endInsertDate)
         {
 
             using var connection = await GetDBConnectionAsync();
@@ -120,7 +176,7 @@ namespace HotelStatistics.MacUI.Utils
                 var shopName = datareader[1].ToString();
 
                 double? price = null;
-                DateTimeOffset? dateTimeOffset=null;
+                DateTimeOffset? dateTimeOffset = null;
                 if (double.TryParse(datareader[2].ToString(), out var p)) price = p;
                 if (DateTimeOffset.TryParse(datareader[3].ToString(), out var t)) dateTimeOffset = t;
                 if (DateTimeOffset.TryParse(datareader[4].ToString(), out var t2)) dateTimeOffset = t;
@@ -129,12 +185,12 @@ namespace HotelStatistics.MacUI.Utils
                     ShopId = shopid ?? string.Empty,
                     ShopName = shopName ?? string.Empty,
                     Date = t2,
-                    InsertDate=t,
+                    InsertDate = t,
                     Price = p
                 };
             }
         }
-        public static async IAsyncEnumerable<T> GetData<T>(DateTimeOffset begin, DateTimeOffset end) where T : DBBaseModel, new()
+        public static async IAsyncEnumerable<T> GetData<T>() where T : DBBaseModel, new()
         {
 
             using var connection = await GetDBConnectionAsync();
@@ -149,32 +205,39 @@ namespace HotelStatistics.MacUI.Utils
 
             while (datareader.Read())
             {
-                var instan = new T();
-                foreach (var property in properties)
-                {
-                    try
-                    {
-                        var cell = datareader[property.Name];
-                        if (property.PropertyType == typeof(DateTimeOffset)&& DateTimeOffset.TryParse(cell.ToString(), out var d))
-                        {
-                            property.SetValue(instan, d);
-                        }
-                        else
-                        {
-                            var dbData = Convert.ChangeType(cell, property.PropertyType);
-                            property.SetValue(instan, dbData);
-
-                        }
-                    }
-                    catch (Exception)
-                    {
-                        continue;
-                    }
-                }
-                yield return instan;
+                yield return GenerateDataForReader<T>(datareader);
             }
         }
 
+        public static T GenerateDataForReader<T>(DbDataReader reader)where T: new()
+        {
+            var instan = new T();
+            var properties = typeof(T).GetProperties();
+            foreach (var property in properties)
+            {
+                try
+                {
+                    var cell = reader[property.Name];
+                    if (cell == null) continue;
+                    if (property.PropertyType == typeof(DateTimeOffset) && DateTimeOffset.TryParse(cell.ToString(), out var d))
+                    {
+                        property.SetValue(instan, d);
+                    }
+                    else
+                    {
+                        var dbData = Convert.ChangeType(cell, property.PropertyType);
+                        property.SetValue(instan, dbData);
+
+                    }
+                }
+                catch (Exception)
+                {
+                    continue;
+                }
+            }
+
+            return instan;
+        }
         public static async Task<long> Add<T>(T adder) where T : DBBaseModel
         {
 
