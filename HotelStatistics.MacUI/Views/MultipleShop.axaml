@@ -162,9 +162,8 @@
 							<Grid ColumnDefinitions="*,80">
 
 								<Label Content="{Binding ContrastDate,StringFormat='MM-dd'}"  VerticalAlignment="Stretch" HorizontalAlignment="Stretch"  BorderBrush="{DynamicResource MaterialSelectionColor}" BorderThickness="1,1,1,1"/>
-								<Button Grid.Column="1" Width="8" HorizontalAlignment="Right" Command="{Binding CopyContrastCommand}" CommandParameter="{Binding $self}">
-									<materialIcons:MaterialIcon ex:MaterialIconExpand.Command="{Binding CopyContrastCommand}" ex:MaterialIconExpand.CommandParameter="{Binding $self}"  Grid.Column="1" Margin="0,0,3,0" Kind="TrendingUp" Foreground="#009f5d" />
-								</Button>
+								<materialIcons:MaterialIcon  ex:MaterialIconExpand.Command="{Binding CopyContrastCommand}" ex:MaterialIconExpand.CommandParameter="{Binding $self}"  Grid.Column="1" Margin="0,0,3,0" Kind="TrendingUp" Foreground="#009f5d" />
+								
 							</Grid>
 
 							<ListBox Classes="DateBox HorizontalItemBox CompactItemBox" ItemsSource="{Binding Dates}"  Grid.Column="1" VerticalAlignment="Stretch"></ListBox>
