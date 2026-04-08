@@ -1,8 +1,8 @@
 importScripts('signalr.min.js');
-var baseUlr="http://localhost:5093/";
-baseUlr="http://101.43.42.23:5001/";
+var baseUlr = "http://localhost:5093/";
+baseUlr = "http://101.43.42.23:5001/";
 const connection = new signalR.HubConnectionBuilder()
-    .withUrl(baseUlr+"notificationLoginHub")
+    .withUrl(baseUlr + "notificationLoginHub")
     .withAutomaticReconnect() // .NET 8 支持自动重连策略
     .build();
 connection.onreconnecting((error) => {
@@ -15,9 +15,14 @@ connection.onclose(() => {
     console.log("连接已关闭。");
 });
 connection.on("ReceiveMessageIsExpiredCount", (c) => {
-    console.log(`c: ${c}`);
-     chrome.action.setBadgeText({
-        text: c==0?null:String(c)
+    chrome.action.setBadgeText({
+        text: String("...")
     });
+
+    setTimeout(() => {
+        chrome.action.setBadgeText({
+            text: c == 0 ? null : String(c)
+        });
+    }, 3000);
 });
 connection.start();

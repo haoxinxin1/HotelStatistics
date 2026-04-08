@@ -71,7 +71,7 @@ namespace HotelStatistics.WebApi
                     .ForJob(getLoginStatusJobKey)
                     .WithIdentity("GetLoginStatusJob-Trigger")
                     // Á¢¼´Æô¶¯
-                    .WithCronSchedule("0 0 0 * * ?")
+                    .WithCronSchedule("0 30 * * * ?")
                     .StartNow());
                 #endregion
 
