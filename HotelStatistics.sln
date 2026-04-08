@@ -13,6 +13,8 @@ Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "HotelStatistics.WebApi", "H
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "HotelStatistics.Tools", "HotelStatistics.Tools\HotelStatistics.Tools.csproj", "{55B891B6-FE0F-45C8-B477-B16DF9B33A10}"
 EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "HotelStatistics.DBTools", "HotelStatistics.DBTools\HotelStatistics.DBTools.csproj", "{D3E68071-C2CB-4D4B-923D-4F4BFAF71306}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
@@ -39,6 +41,10 @@ Global
 		{55B891B6-FE0F-45C8-B477-B16DF9B33A10}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{55B891B6-FE0F-45C8-B477-B16DF9B33A10}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{55B891B6-FE0F-45C8-B477-B16DF9B33A10}.Release|Any CPU.Build.0 = Release|Any CPU
+		{D3E68071-C2CB-4D4B-923D-4F4BFAF71306}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{D3E68071-C2CB-4D4B-923D-4F4BFAF71306}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{D3E68071-C2CB-4D4B-923D-4F4BFAF71306}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{D3E68071-C2CB-4D4B-923D-4F4BFAF71306}.Release|Any CPU.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE

@@ -1,0 +1,17 @@
+﻿CREATE TABLE "CookieData" (
+  "Id" INTEGER PRIMARY KEY AUTOINCREMENT,
+  "Domain" TEXT,
+  "ExpirationDate" TEXT,
+  "HostOnly" BOOLEAN NOT NULL DEFAULT 0,
+  "HttpOnly" BOOLEAN NOT NULL DEFAULT 0,
+  "Name" text NOT NULL DEFAULT 0,
+  "Path" text NOT NULL DEFAULT 0,
+  "SameSite" TEXT,
+  "Secure" BOOLEAN NOT NULL DEFAULT 0,
+  "Session" BOOLEAN NOT NULL DEFAULT 0,
+  "StoreId" TEXT,
+  "Value" TEXT,
+  "CreatedAt" DATETIME DEFAULT CURRENT_TIMESTAMP,
+  "UpdatedAt" DATETIME DEFAULT CURRENT_TIMESTAMP,
+  "GroupName" TEXT
+);

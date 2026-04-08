@@ -101,38 +101,29 @@ namespace HotelStatistics.MacUI.ViewModels
         [RelayCommand]
         private async Task CopyContrast(Visual visual)
         {
-            if (visual == null) return;
-
-            var sb = new StringBuilder();
-            foreach (var shop in this.StatisticsData)
-            {
-                var innerSb = new StringBuilder();
-                innerSb.Append($"{shop.ShopName}\t");
-                for (DateTimeOffset i = this.SeachStartDate; i < SeachEndDate; i = i.AddDays(1))
-                {
-                    var price = shop.Prices.FirstOrDefault(p => p.Date == i);
-                    if (price == null)
-                    {
-                        innerSb.Append("0");
-                    }
-                    else
-                    {
-                        innerSb.Append(price.History.ToString());
-                    }
-                    innerSb.Append("\t");
-                }
-                sb.AppendLine(innerSb.ToString());
-            }
-
-            await TopLevel.GetTopLevel(visual)?.Clipboard?.SetTextAsync(sb.ToString());
+            if (!this.ContrastDate.HasValue) return;
+            await CopyData(visual, this.ContrastDate.Value.ToString("MM-dd"), p => p.History.HasValue? p.History.Value:0);
         }
-        [RelayCommand]
-        private async Task CopyCurrent(Visual visual)
+
+        private async Task CopyData(Visual visual,string title, Func<PriceData,double> func)
         {
+            var weekConverter = new DateToWeekConverter();
             if (visual == null) return;
 
 
             var sb = new StringBuilder();
+            sb.Append(title);
+            for (var i = this.SeachStartDate; i <= this.SeachEndDate; i=i.AddDays(1))
+            {
+                sb.Append($"{i.ToString("MM-dd")}\t");
+            }
+            sb.AppendLine();
+
+            for (var i = this.SeachStartDate; i <= this.SeachEndDate; i = i.AddDays(1))
+            {
+                sb.Append($"{weekConverter.Convert(i, default, default, default)}\t");
+            }
+            sb.AppendLine();
             foreach (var shop in this.StatisticsData)
             {
                 var innerSb = new StringBuilder();
@@ -146,7 +137,7 @@ namespace HotelStatistics.MacUI.ViewModels
                     }
                     else
                     {
-                        innerSb.Append(price.Value.ToString());
+                        innerSb.Append(func(price).ToString());
                     }
                     innerSb.Append("\t");
                 }
@@ -154,6 +145,11 @@ namespace HotelStatistics.MacUI.ViewModels
             }
 
             await TopLevel.GetTopLevel(visual)?.Clipboard?.SetTextAsync(sb.ToString());
+        }
+        [RelayCommand]
+        private async Task CopyCurrent(Visual visual)
+        {
+            await CopyData(visual, this.SeachStartDate.ToString("MM-dd"), p => p.Value);
         }
         [RelayCommand]
         private async Task Export(Visual visual)
