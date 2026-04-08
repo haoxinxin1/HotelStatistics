@@ -25,7 +25,8 @@ namespace HotelStatistics.MacUI.Expand
             if (@object is not MaterialIcon  icon) return null;
             icon.PointerEntered += (sender, args) =>
             {
-                command.Execute(null);
+                var v = icon.GetValue(CommandParameterProperty);
+                command.Execute(v);
             };
             return command;
         }

@@ -107,7 +107,7 @@ namespace HotelStatistics.MacUI.ViewModels
             foreach (var shop in this.StatisticsData)
             {
                 var innerSb = new StringBuilder();
-                innerSb.Append(shop.ShopName);
+                innerSb.Append($"{shop.ShopName}\t");
                 for (DateTimeOffset i = this.SeachStartDate; i < SeachEndDate; i = i.AddDays(1))
                 {
                     var price = shop.Prices.FirstOrDefault(p => p.Date == i);
