@@ -17,7 +17,7 @@ connection.onclose(() => {
 connection.on("ReceiveMessageIsExpiredCount", (c) => {
     console.log(`c: ${c}`);
      chrome.action.setBadgeText({
-        text: String(c)
+        text: c==0?null:String(c)
     });
 });
 connection.start();
