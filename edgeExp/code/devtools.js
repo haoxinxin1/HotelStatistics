@@ -136,7 +136,7 @@ async function getCookiesIsExpired(url) {
 $(async () => {
     console.log(1)
     var baseUrl = "http://localhost:5093/";
-    //baseUrl = "http://101.43.42.23:5001/";
+    baseUrl = "http://101.43.42.23:5001/";
 
 
 

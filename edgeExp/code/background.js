@@ -1,6 +1,6 @@
 importScripts('signalr.min.js');
 var baseUlr = "http://localhost:5093/";
-//baseUlr = "http://101.43.42.23:5001/";
+baseUlr = "http://101.43.42.23:5001/";
 var conId = "1";
 
 const connection = new signalR.HubConnectionBuilder()
