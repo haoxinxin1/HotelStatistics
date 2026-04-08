@@ -12,20 +12,20 @@ namespace HotelStatistics.DBTools
             if (args.Length < 2)
             {
 
-                Console.WriteLine("参数1:db路径,参数2:sql文件路径或sql语句[;]结尾");
+                Console.WriteLine("参数1:db路径,参数2:sql文件路径[.sql]或sql语句");
                 return;
             }
             ;
 
             var dbpath = args[0];
             var sql = string.Empty;
-            if (args[1].Trim().EndsWith(";"))
+            if (args[1].Trim().EndsWith(".sql"))
             {
-                sql= args[1];
+                sql = File.ReadAllText(args[1]);
             }
             else
             {
-                sql = File.ReadAllText(args[1]);
+                sql = args[1];
             }
             var isselect = false;
             if (sql.Contains("select", StringComparison.OrdinalIgnoreCase)) isselect = true;

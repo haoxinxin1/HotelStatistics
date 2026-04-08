@@ -40,7 +40,10 @@ namespace HotelStatistics.WebApi.Controllers
 
             var c = new bool[] { cookieCtripIsExpired, cookieXieChengIsExpired }.Where(i => !i).Count();
             await hubContext.Clients.All.SendAsync("ReceiveMessageIsExpiredCount", c);
-            return ResponseData.Success();
+
+            if (cookieCtripIsExpired)
+                return ResponseData.Success();
+            else return ResponseData.Failed();
         }
         [HttpGet("ctrip")]
         public async Task<ResponseData> GetCtrip()
@@ -73,7 +76,10 @@ namespace HotelStatistics.WebApi.Controllers
 
             var c = new bool[] { cookieCtripIsExpired, cookieXieChengIsExpired }.Where(i => !i).Count();
             await hubContext.Clients.All.SendAsync("ReceiveMessageIsExpiredCount", c);
-            return ResponseData.Success();
+
+            if (cookieXieChengIsExpired)
+                return ResponseData.Success();
+            else return ResponseData.Failed();
         }
         [HttpGet("xiecheng")]
         public async Task<ResponseData> GetCtripXC()

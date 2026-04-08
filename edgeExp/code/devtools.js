@@ -135,22 +135,36 @@ async function getCookiesIsExpired(url) {
 }
 $(async () => {
     console.log(1)
-var baseUrl="http://localhost:5093/";
-baseUrl="http://101.43.42.23:5001/";
-    var ctripCookieReponse = await getCookiesIsExpired(baseUrl + "cookie/ctrip");
-    console.log(ctripCookieReponse)
-    if (ctripCookieReponse.code == 1) {
-        $("#ebookingLk").show();
-    } else if (ctripCookieReponse.code == 0) {
-        $("#ebookingLk").hide();
-    }
-    var xiechengCookieReponse = await getCookiesIsExpired(baseUrl + "cookie/xiecheng");
-    if (xiechengCookieReponse.code == 1) {
-        console.log(xiechengCookieReponse)
-        $("#ctripLk").show();
-    } else if (xiechengCookieReponse.code == 0) {
-        $("#ctripLk").hide();
-    }
+    var baseUrl = "http://localhost:5093/";
+    //baseUrl = "http://101.43.42.23:5001/";
+
+
+
+    var ctripCookieTask = getCookiesIsExpired(baseUrl + "cookie/ctrip");
+    var xiechengCookieTask = getCookiesIsExpired(baseUrl + "cookie/xiecheng");
+    let ctripCookieReponse = undefined;
+    let xiechengCookieReponse = undefined;
+
+    const results = await Promise.allSettled([ctripCookieTask, xiechengCookieTask]);
+
+    results.forEach((result, index) => {
+        if (index == 0) {
+            ctripCookieReponse = result.value;
+            if (ctripCookieReponse.code == 1) {
+                $("#ebookingLk").show();
+            } else if (ctripCookieReponse.code == 0) {
+                $("#ebookingLk").hide();
+            }
+        } else if (index == 1) {
+            xiechengCookieReponse = result.value;
+            if (xiechengCookieReponse.code == 1) {
+                console.log(xiechengCookieReponse)
+                $("#ctripLk").show();
+            } else if (xiechengCookieReponse.code == 0) {
+                $("#ctripLk").hide();
+            }
+        }
+    });
     $("#switchUserButton").click(async () => {
         if (ctripCookieReponse.code == 1) {
             var cookieCtrip = await getCookies();
@@ -170,6 +184,8 @@ baseUrl="http://101.43.42.23:5001/";
                 $("#ctripLk").hide();
             }
         }
+
+        $("#logSpan").text(`发送完成\r\n` + $("#logSpan").text())
     })
 
 })
