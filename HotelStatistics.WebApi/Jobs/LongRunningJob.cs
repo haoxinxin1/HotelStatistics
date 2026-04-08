@@ -114,7 +114,7 @@ namespace HotelStatistics.WebApi.Jobs
 
                 if (hotelPriceData?.Data?.PriceCalendarInfos == null) return;
                 var toddy = new DateTime(DateTime.Now.Year, DateTime.Now.Month, DateTime.Now.Day);
-                for (var isd = toddy; isd < toddy.AddMonths(1); isd = isd.AddDays(1))
+                for (var isd = toddy; isd < toddy.AddMonths(1).AddDays(10); isd = isd.AddDays(1))
                 {
                     var p = hotelPriceData.Data.PriceCalendarInfos.FirstOrDefault(i => i.Date == isd);
                     if (p != null && p.MinPriceValue.HasValue)
