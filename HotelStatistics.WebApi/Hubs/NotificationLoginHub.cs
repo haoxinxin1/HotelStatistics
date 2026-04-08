@@ -20,5 +20,11 @@ namespace HotelStatistics.WebApi.Hubs
         {
             await base.OnDisconnectedAsync(exception);
         }
+
+        public async Task Ping(string userId)
+        {
+            // 向所有连接的客户端发送消息
+            await Clients.Caller.SendAsync("Ping", userId);
+        }
     }
 }

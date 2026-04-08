@@ -1,8 +1,8 @@
 {
     "manifest_version": 3,
-    "name": "My Extension",
+    "name": "HotelStatistics",
     "version": "1.0.0",
-    "description": "This is a sample extension for Edge/Chrome.",
+    "description": "HotelStatistics",
     "icons": {
         "48": "images/icon-48.png"
     },
