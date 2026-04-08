@@ -133,10 +133,10 @@ async function getCookiesIsExpired(url) {
         throw error;
     }
 }
-var baseUlr="http://localhost:5093/";
-baseUlr="http://101.43.42.23:5001/";
 $(async () => {
     console.log(1)
+var baseUrl="http://localhost:5093/";
+baseUrl="http://101.43.42.23:5001/";
     var ctripCookieReponse = await getCookiesIsExpired(baseUrl + "cookie/ctrip");
     console.log(ctripCookieReponse)
     if (ctripCookieReponse.code == 1) {
