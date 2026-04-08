@@ -1,5 +1,6 @@
 ﻿using Avalonia;
 using Avalonia.Controls;
+using Avalonia.Controls.Notifications;
 using Avalonia.Platform.Storage;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
@@ -40,6 +41,7 @@ namespace HotelStatistics.MacUI.ViewModels
     public partial class MultipleShopViewModel : ViewModelBase
     {
         PriceData? selectPriceDataCache;
+        public WindowNotificationManager? NotificationManager { get; set; }
         public MultipleShopViewModel()
         {
             foreach (var item in Tools.GlobalData.HotelIds)
@@ -145,6 +147,7 @@ namespace HotelStatistics.MacUI.ViewModels
             }
 
             await TopLevel.GetTopLevel(visual)?.Clipboard?.SetTextAsync(sb.ToString());
+            NotificationManager?.Show(new Avalonia.Controls.Notifications.Notification("提示", $"已粘贴数据{title}", NotificationType.Error));
         }
         [RelayCommand]
         private async Task CopyCurrent(Visual visual)
@@ -392,11 +395,11 @@ namespace HotelStatistics.MacUI.ViewModels
                 {
                     using var httpClient = new HttpClient();
 
-                    var getParSeachEndDate = SeachEndDate.AddDays(1);
+                    var getParSeachEndDate = SeachEndDate;
                     var getContrastDate = ContrastDate.Value;
                     var geturl = $"{Tools.GlobalData.BaseServerUrl}XC/GetData?" +
                         $"SeachStartDate={SeachStartDate.Year}-{SeachStartDate.Month}-{SeachStartDate.Day}&" +
-                        $"SeachEndDate={getParSeachEndDate.Year}-{getParSeachEndDate.Month}-{getParSeachEndDate.Month}&" +
+                        $"SeachEndDate={getParSeachEndDate.Year}-{getParSeachEndDate.Month}-{getParSeachEndDate.Day}&" +
                         $"ContrastDate={getContrastDate.Year}-{getContrastDate.Month}-{getContrastDate.Day}";
                     var response = await httpClient.GetAsync(geturl);
                     var result = await response.Content.ReadAsStringAsync();
