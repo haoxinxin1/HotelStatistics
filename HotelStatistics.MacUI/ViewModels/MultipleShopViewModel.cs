@@ -7,6 +7,7 @@ using CommunityToolkit.Mvvm.Input;
 using HotelStatistics.MacUI.Converter;
 using HotelStatistics.MacUI.Model;
 using HotelStatistics.MacUI.Utils;
+using HotelStatistics.Tools;
 using HotelStatistics.Tools.DBModel;
 using HotelStatistics.Tools.ResponseData;
 using NPOI.HSSF.UserModel;
@@ -26,6 +27,7 @@ using System.Net.Http;
 using System.Reflection.Metadata;
 using System.Text;
 using System.Threading.Tasks;
+using System.Web;
 using static System.Net.Mime.MediaTypeNames;
 using static System.Net.WebRequestMethods;
 using static System.Runtime.InteropServices.JavaScript.JSType;
@@ -104,23 +106,25 @@ namespace HotelStatistics.MacUI.ViewModels
         private async Task CopyContrast(Visual visual)
         {
             if (!this.ContrastDate.HasValue) return;
-            await CopyData(visual, this.ContrastDate.Value.ToString("MM-dd"), p => p.History.HasValue? p.History.Value:0);
+            await CopyData(visual, this.ContrastDate.Value.ToString("MM-dd"), p => p.History.HasValue ? p.History.Value : 0);
         }
 
-        private async Task CopyData(Visual visual,string title, Func<PriceData,double> func)
+        private async Task CopyData(Visual visual, string title, Func<PriceData, double> func)
         {
             var weekConverter = new DateToWeekConverter();
             if (visual == null) return;
 
 
             var sb = new StringBuilder();
-            sb.Append(title);
-            for (var i = this.SeachStartDate; i <= this.SeachEndDate; i=i.AddDays(1))
+            sb.Append($"{title}\t");
+            for (var i = this.SeachStartDate; i <= this.SeachEndDate; i = i.AddDays(1))
             {
                 sb.Append($"{i.ToString("MM-dd")}\t");
             }
             sb.AppendLine();
 
+
+            sb.Append("\t");
             for (var i = this.SeachStartDate; i <= this.SeachEndDate; i = i.AddDays(1))
             {
                 sb.Append($"{weekConverter.Convert(i, default, default, default)}\t");
@@ -426,7 +430,6 @@ namespace HotelStatistics.MacUI.ViewModels
                 var cookie = await App.GetCookieValueXC();
                 if (string.IsNullOrEmpty(cookie))
                 {
-
                     ApplicationUtil.ShowDialog("请更新登录凭证 3FE105195834", "携程登录网页", "https://passport.ctrip.com/user/login?BackUrl=https%3A%2F%2Fwww.ctrip.com%2F#ctm_ref=c_ph_login_buttom");
                     return;
                 }
@@ -434,11 +437,10 @@ namespace HotelStatistics.MacUI.ViewModels
                 var tasks = Tools.GlobalData.HotelIds.Select(async item =>
                 {
                     var requestData = requestJson.Replace("$hotelIds$", item.id);
-                    var response = await InterUtils.GetRespnseData(url, requestData, cookie);
                     HotelPriceData? hotelPriceData = null;
                     try
                     {
-                        hotelPriceData = System.Text.Json.JsonSerializer.Deserialize<HotelPriceData>(response);
+                        hotelPriceData = await HttpHelper.Post<HotelPriceData>(url, requestData, cookie);
                     }
                     catch (Exception ex)
                     {

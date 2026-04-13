@@ -2,6 +2,7 @@ using HotelStatistics.Tools;
 using HotelStatistics.Tools.ResponseData;
 using HotelStatistics.WebApi.Hubs;
 using HotelStatistics.WebApi.Jobs;
+using HotelStatistics.WebApi.Tools;
 using Quartz;
 using Serilog;
 using Serilog.Events;
@@ -52,9 +53,9 @@ namespace HotelStatistics.WebApi
                     .ForJob(longRunningJobKey)
                     .WithIdentity("LongRunningJob-Trigger")
                     // 立即启动
-#if !DEBUG
+//#if !DEBUG
                     .WithCronSchedule("0 0 12 * * ?")
-#endif
+//#endif
                     .StartNow());
 
 
@@ -64,7 +65,6 @@ namespace HotelStatistics.WebApi
                     .ForJob(getLoginStatusJobKey)
                     .WithIdentity("GetLoginStatusJob-Trigger-Now")
                     // 立即启动
-                    .WithSimpleSchedule(i=>i.WithIntervalInSeconds(1))
                     .StartNow());
 
                 q.AddTrigger(opts => opts
@@ -113,6 +113,12 @@ namespace HotelStatistics.WebApi
 
             app.MapControllers();
 
+
+            using (var scope = app.Services.CreateScope())
+            {
+                DownloadData._logger = scope.ServiceProvider.GetRequiredService<ILogger<DownloadData>>();
+                DownloadData._logger.LogInformation("应用程序启动中...");
+            }
             app.Run();
         }
     }

@@ -20,7 +20,7 @@ namespace HotelStatistics.WebApi.Controllers
             this.hubContext = hubContext;
         }
         [HttpPost("ctrip")]
-        public async Task<ResponseData> Write([FromBody] Tools.Model.CookieData[] cookies)
+        public async Task<ResponseData> Write([FromBody] HotelStatistics.Tools.Model.CookieData[] cookies)
         {
 
             foreach (var item in cookies)
@@ -56,7 +56,7 @@ namespace HotelStatistics.WebApi.Controllers
         }
 
         [HttpPost("xiecheng")]
-        public async Task<ResponseData> WriteXC([FromBody] Tools.Model.CookieData[] cookies)
+        public async Task<ResponseData> WriteXC([FromBody] HotelStatistics.Tools.Model.CookieData[] cookies)
         {
 
             foreach (var item in cookies)

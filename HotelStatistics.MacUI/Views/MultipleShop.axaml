@@ -261,8 +261,8 @@
                     <ListBox Classes="HorizontalItemBox CompactItemBox border obviousSelect" ItemsSource="{Binding Prices}"  SelectedItem="{Binding $parent[UserControl].DataContext.SelectPriceData}"  VerticalAlignment="Stretch" Grid.Column="2" HorizontalAlignment="Stretch" >
                       <ListBox.ItemTemplate>
                         <DataTemplate>
-                          <Grid ColumnDefinitions="*,15" Width="50">
-                            <TextBlock DockPanel.Dock="Left" Text="{Binding Diff}"  VerticalAlignment="Stretch" HorizontalAlignment="Center" />
+                          <Grid ColumnDefinitions="*,15" Width="50" VerticalAlignment="Center">
+                            <TextBlock DockPanel.Dock="Left" Text="{Binding Diff}" TextAlignment="Center" VerticalAlignment="Center" HorizontalAlignment="Center" />
                             <materialIcons:MaterialIcon Grid.Column="1" Margin="0,0,3,0" Kind="TrendingUp" Foreground="#009f5d" IsVisible="{Binding Diff,Converter={StaticResource TC},ConverterParameter=+}"/>
                             <materialIcons:MaterialIcon Grid.Column="1" Margin="0,0,3,0" Kind="TrendingDown" Foreground="#ff1244"  IsVisible="{Binding Diff,Converter={StaticResource TC},ConverterParameter=-}"/>
                           </Grid>

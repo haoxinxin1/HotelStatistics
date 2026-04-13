@@ -1,8 +1,7 @@
 ﻿using HotelStatistics.Tools;
 using HotelStatistics.Tools.DBModel;
 using HotelStatistics.Tools.Model;
-using HotelStatistics.WebApi.DataModel;
-using HotelStatistics.WebApi.Utils;
+using HotelStatistics.Tools.ResponseData;
 using Quartz;
 using System.Linq;
 
@@ -89,15 +88,17 @@ namespace HotelStatistics.WebApi.Jobs
                 _logger.LogInformation("请更新登录凭证 3FE105195834.json！", DateTime.Now);
                 return;
             }
+            var now=DateTimeOffset.Now;
             var insertDBdata = new System.Collections.Concurrent.ConcurrentBag<ShopPriceData>();
             var tasks = GlobalData.HotelIds.Select(async item =>
             {
                 var requestData = requestJson.Replace("$hotelIds$", item.id);
-                var response = await InterUtils.GetRespnseData(url, requestData, ApplicationData.CookieXieCheng.ToString());
+                
+
                 HotelPriceData? hotelPriceData = null;
                 try
                 {
-                    hotelPriceData = System.Text.Json.JsonSerializer.Deserialize<HotelPriceData>(response);
+                    hotelPriceData = await HttpHelper.Post<HotelPriceData>(url, requestData, ApplicationData.CookieXieCheng.ToString());
                 }
                 catch (Exception ex)
                 {
@@ -124,7 +125,7 @@ namespace HotelStatistics.WebApi.Jobs
                             ShopName = item.name,
                             ShopId = item.id,
                             Date = isd,
-                            InsertDate = DateTime.Now,
+                            InsertDate = now,
                             Price = p.MinPriceValue.Value
                         });
                     }
@@ -134,7 +135,7 @@ namespace HotelStatistics.WebApi.Jobs
 
             foreach (var item in insertDBdata)
             {
-                await DBConnectionTools.Add(item);
+                await DBTools.Add(item);
             }
         }
     }

@@ -12,7 +12,7 @@ namespace HotelStatistics.Tools
         public static string BaseServerUrl = "http://127.0.0.1:5093/";
 #else
 
-    public static string BaseServerUrl = "http://101.43.42.23:5000/";
+    public static string BaseServerUrl = "http://101.43.42.23:5001/";
 #endif
         public static (string name, string id)[] HotelIds = new (string, string)[]
         {
