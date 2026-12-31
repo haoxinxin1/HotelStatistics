@@ -1,50 +1,30 @@
-importScripts('signalr.min.js');
-var baseUlr = "http://localhost:5093/";
-baseUlr = "http://101.43.42.23:5001/";
-var conId = "1";
+//插件不再连接服务端，改为轮询桌面端本地服务，把凭证失效数量显示在角标上
+var baseUrl = "http://localhost:5093/";
 
-const connection = new signalR.HubConnectionBuilder()
-    .withUrl(baseUlr + "notificationLoginHub")
-    .withAutomaticReconnect() // .NET 8 支持自动重连策略
-    .build();
-
-connection.onreconnected((connectionId) => {
-    conId = connectionId;
-    heartbeat(connectionId);
-    console.log("重连成功，新连接ID:", connectionId);
-});
-var heartbeat = async (conIds) => {
+async function refreshBadge() {
     try {
-        await connection.invoke('Ping', conIds);
+        const results = await Promise.all([
+            fetch(baseUrl + "cookie/ctrip").then(r => r.json()),
+            fetch(baseUrl + "cookie/xiecheng").then(r => r.json())
+        ]);
+        //code == 1 表示凭证已失效，需要重新发送登录凭证
+        const expiredCount = results.filter(i => i && i.code == 1).length;
+        chrome.action.setBadgeBackgroundColor({ color: "#FF0000" });
+        chrome.action.setBadgeText({
+            text: expiredCount == 0 ? "" : String(expiredCount)
+        });
     } catch (error) {
-        console.warn('心跳失败:', error);
+        //桌面端未启动
+        chrome.action.setBadgeText({ text: "" });
+        console.warn("获取凭证状态失败，请先启动桌面程序:", error);
     }
 }
-connection.onreconnecting((error) => {
-    console.log("连接断开，正在尝试重连...", error);
-});
 
-console.log(connection)
-connection.onclose(() => {
-    conId = null;
+chrome.alarms.create("cookieStatus", { periodInMinutes: 1 });
+chrome.alarms.onAlarm.addListener((alarm) => {
+    if (alarm.name === "cookieStatus") refreshBadge();
 });
-connection.on("ReceiveMessageIsExpiredCount", (c) => {
-    chrome.action.setBadgeText({
-        text: String("...")
-    });
+chrome.runtime.onInstalled.addListener(refreshBadge);
+chrome.runtime.onStartup.addListener(refreshBadge);
 
-    setTimeout(() => {
-        chrome.action.setBadgeText({
-            text: c == 0 ? null : String(c)
-        });
-    }, 3000);
-});
-connection.on("Ping", (c) => {
-    console.log(c)
-});
-
-setInterval(async () => {
-    if (conId)
-        await heartbeat(conId);
-}, 30000); // 每30秒一次
-connection.start();
+refreshBadge();

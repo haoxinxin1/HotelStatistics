@@ -136,7 +136,6 @@ async function getCookiesIsExpired(url) {
 $(async () => {
     console.log(1)
     var baseUrl = "http://localhost:5093/";
-    baseUrl = "http://101.43.42.23:5001/";
 
 
 
@@ -147,21 +146,26 @@ $(async () => {
 
     const results = await Promise.allSettled([ctripCookieTask, xiechengCookieTask]);
 
+    if (results.some(i => i.status == "rejected")) {
+        $("#logSpan").text(`未连接桌面端，请先启动桌面程序\r\n` + $("#logSpan").text());
+        return;
+    }
+
     results.forEach((result, index) => {
         if (index == 0) {
             ctripCookieReponse = result.value;
             if (ctripCookieReponse.code == 1) {
-                $("#ebookingLk").show();
+                $("#ebookingLk").addClass("visible");
             } else if (ctripCookieReponse.code == 0) {
-                $("#ebookingLk").hide();
+                $("#ebookingLk").removeClass("visible");
             }
         } else if (index == 1) {
             xiechengCookieReponse = result.value;
             if (xiechengCookieReponse.code == 1) {
                 console.log(xiechengCookieReponse)
-                $("#ctripLk").show();
+                $("#ctripLk").addClass("visible");
             } else if (xiechengCookieReponse.code == 0) {
-                $("#ctripLk").hide();
+                $("#ctripLk").removeClass("visible");
             }
         }
     });
@@ -172,7 +176,7 @@ $(async () => {
             var url = baseUrl + "cookie/ctrip";
             var response = await sendFormData(url, cookieCtrip);
             if (response.code == 0) {
-                $("#ebookingLk").hide();
+                $("#ebookingLk").removeClass("visible");
             }
         }
 
@@ -181,11 +185,22 @@ $(async () => {
             var url = baseUrl + "cookie/xiecheng";
             var response = await sendFormData(url, cookieXieCheng);
             if (response.code == 0) {
-                $("#ctripLk").hide();
+                $("#ctripLk").removeClass("visible");
             }
         }
 
         $("#logSpan").text(`发送完成\r\n` + $("#logSpan").text())
+    })
+
+    $("#deleteCookieButton").click(async () => {
+        try {
+            var response = await fetch(baseUrl + "cookie/xiecheng", { method: "DELETE" });
+            $("#ebookingLk").addClass("visible");
+            $("#ctripLk").addClass("visible");
+            $("#logSpan").text((response.ok ? "已清空登陆凭证" : "清空失败") + `\r\n` + $("#logSpan").text());
+        } catch (error) {
+            $("#logSpan").text(`未连接桌面端，请先启动桌面程序\r\n` + $("#logSpan").text());
+        }
     })
 
 })

@@ -24,7 +24,7 @@ namespace HotelStatistics.Tools
             var connectionString = new SqliteConnectionStringBuilder()
             {
                 DataSource = System.IO.Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "data.db"),
-                Mode = SqliteOpenMode.ReadWriteCreate,
+                Mode = SqliteOpenMode.ReadWrite,
             }.ToString();
             ConnectStr = connectionString;
         }
@@ -34,6 +34,45 @@ namespace HotelStatistics.Tools
             var conn = new SqliteConnection(ConnectStr);
             await conn.OpenAsync();
             return conn;
+        }
+
+        /// <summary>
+        /// 确保本地数据库的表结构存在（首次启动时自动创建）
+        /// </summary>
+        public static async Task EnsureSchemaAsync()
+        {
+            const string sql = @"
+                CREATE TABLE IF NOT EXISTS ""ShopPriceData"" (
+                    ""Id"" INTEGER NOT NULL PRIMARY KEY AUTOINCREMENT,
+                    ""ShopId"" TEXT,
+                    ""ShopName"" TEXT NOT NULL,
+                    ""Price"" REAL NOT NULL,
+                    ""Date"" TEXT,
+                    ""InsertDate"" TEXT
+                );
+                CREATE TABLE IF NOT EXISTS ""CookieData"" (
+                    ""Id"" INTEGER NOT NULL PRIMARY KEY AUTOINCREMENT,
+                    ""Domain"" TEXT,
+                    ""ExpirationDate"" REAL,
+                    ""HostOnly"" INTEGER NOT NULL DEFAULT 0,
+                    ""HttpOnly"" INTEGER NOT NULL DEFAULT 0,
+                    ""Name"" TEXT,
+                    ""Path"" TEXT,
+                    ""SameSite"" TEXT,
+                    ""Secure"" INTEGER NOT NULL DEFAULT 0,
+                    ""Session"" INTEGER NOT NULL DEFAULT 0,
+                    ""StoreId"" TEXT,
+                    ""Value"" TEXT,
+                    ""CreatedAt"" TEXT,
+                    ""UpdatedAt"" TEXT,
+                    ""GroupName"" TEXT
+                );
+                CREATE INDEX IF NOT EXISTS ""IX_ShopPriceData_ShopId_Date"" ON ""ShopPriceData"" (""ShopId"", ""Date"");
+                CREATE INDEX IF NOT EXISTS ""IX_CookieData_GroupName_UpdatedAt"" ON ""CookieData"" (""GroupName"", ""UpdatedAt"");";
+            using var connection = await GetDBConnectionAsync();
+            var command = connection.CreateCommand();
+            command.CommandText = sql;
+            await command.ExecuteNonQueryAsync();
         }
         public static async Task<int> ExecuteDBSqlAsync(string sql)
         {
@@ -134,6 +173,17 @@ namespace HotelStatistics.Tools
             }
 
         } 
+
+        /// <summary>
+        /// 清空 CookieData 表中已保存的凭证
+        /// </summary>
+        public static async Task<int> ClearCookies()
+        {
+            using var conn = await GetDBConnectionAsync();
+            var command = conn.CreateCommand();
+            command.CommandText = "DELETE FROM CookieData;";
+            return await command.ExecuteNonQueryAsync();
+        }
 
         public static async IAsyncEnumerable<ShopPriceData> GetData(DateTimeOffset beginDate, DateTimeOffset endDate, DateTimeOffset beginInsertDate, DateTimeOffset endInsertDate)
         {

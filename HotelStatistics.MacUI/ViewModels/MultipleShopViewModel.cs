@@ -394,25 +394,12 @@ namespace HotelStatistics.MacUI.ViewModels
 
             try
             {
-                List<ShopPriceData> historyData = new List<ShopPriceData>();
-                if (ContrastDate.HasValue)
+                var cookie = await App.GetCookieValueXC();
+                if (string.IsNullOrEmpty(cookie))
                 {
-                    using var httpClient = new HttpClient();
-
-                    var getParSeachEndDate = SeachEndDate;
-                    var getContrastDate = ContrastDate.Value;
-                    var geturl = $"{Tools.GlobalData.BaseServerUrl}XC/GetData?" +
-                        $"SeachStartDate={SeachStartDate.Year}-{SeachStartDate.Month}-{SeachStartDate.Day}&" +
-                        $"SeachEndDate={getParSeachEndDate.Year}-{getParSeachEndDate.Month}-{getParSeachEndDate.Day}&" +
-                        $"ContrastDate={getContrastDate.Year}-{getContrastDate.Month}-{getContrastDate.Day}";
-                    var response = await httpClient.GetAsync(geturl);
-                    var result = await response.Content.ReadAsStringAsync();
-                    var hotelPriceData = System.Text.Json.JsonSerializer.Deserialize<ResponseData<ShopPriceData[]>>(result);
-                    if (hotelPriceData != null && hotelPriceData.Data != null)
-                        historyData.AddRange(hotelPriceData.Data);
+                    ApplicationUtil.ShowDialog("请更新登录凭证 3FE105195834", "携程登录网页", "https://passport.ctrip.com/user/login?BackUrl=https%3A%2F%2Fwww.ctrip.com%2F#ctm_ref=c_ph_login_buttom");
+                    return;
                 }
-
-
 
                 var requestFilePath = System.IO.Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "RequestJson", "ctGetHotelPriceCalendar.json");
                 if (!System.IO.File.Exists(requestFilePath))
@@ -427,11 +414,20 @@ namespace HotelStatistics.MacUI.ViewModels
 
                 var url = "https://m.ctrip.com/restapi/soa2/28820/ctGetHotelPriceCalendar?_fxpcqlniredt=09031056217259711651&x-traceID=09031056217259711651-1774439245637-1726504";
 
-                var cookie = await App.GetCookieValueXC();
-                if (string.IsNullOrEmpty(cookie))
+                List<ShopPriceData> historyData = new List<ShopPriceData>();
+                if (ContrastDate.HasValue)
                 {
-                    ApplicationUtil.ShowDialog("请更新登录凭证 3FE105195834", "携程登录网页", "https://passport.ctrip.com/user/login?BackUrl=https%3A%2F%2Fwww.ctrip.com%2F#ctm_ref=c_ph_login_buttom");
-                    return;
+                    var contrastDate = new DateTimeOffset(ContrastDate.Value.Year, ContrastDate.Value.Month, ContrastDate.Value.Day, 0, 0, 0, ContrastDate.Value.Offset);
+                    var seachStart = new DateTimeOffset(SeachStartDate.Year, SeachStartDate.Month, SeachStartDate.Day, 0, 0, 0, SeachStartDate.Offset);
+                    var seachEnd = new DateTimeOffset(SeachEndDate.Year, SeachEndDate.Month, SeachEndDate.Day, 0, 0, 0, SeachEndDate.Offset);
+
+                    historyData = await GetHistoryDataAsync(seachStart, seachEnd, contrastDate);
+                    if (historyData.Count == 0)
+                    {
+                        //本地库没有对比日期的快照，先按原定时任务的方式抓取并入库，再重新查询
+                        await InsertShopPriceDataAsync(cookie, url);
+                        historyData = await GetHistoryDataAsync(seachStart, seachEnd, contrastDate);
+                    }
                 }
 
                 var tasks = Tools.GlobalData.HotelIds.Select(async item =>
@@ -468,7 +464,7 @@ namespace HotelStatistics.MacUI.ViewModels
                                 Value = p.MinPriceValue.Value
                             };
                             sd.Prices.Add(ader);
-                            ader.History = historyData.FirstOrDefault(i => i.ShopId == item.id && i.Date == isd)?.Price;
+                            ader.History = historyData.FirstOrDefault(i => i.ShopId == item.id && i.Date.Date == isd.Date)?.Price;
                         }
                     }
                 });
@@ -484,6 +480,74 @@ namespace HotelStatistics.MacUI.ViewModels
                 return;
             }
             Debug.Write("over 爬取价格数据失败");
+        }
+
+        /// <summary>
+        /// 按对比日期从本地库读取价格数据（等价于原 XC/GetData 接口）
+        /// </summary>
+        private static async Task<List<ShopPriceData>> GetHistoryDataAsync(DateTimeOffset beginDate, DateTimeOffset endDate, DateTimeOffset contrastDate)
+        {
+            var result = new List<ShopPriceData>();
+            await foreach (var item in DBTools.GetData(beginDate, endDate, contrastDate, contrastDate.AddDays(1)))
+            {
+                result.Add(item);
+            }
+            return result;
+        }
+
+        /// <summary>
+        /// 抓取今天起一个月的酒店价格并写入本地库（原 WebApi 定时任务的逻辑）
+        /// </summary>
+        private static async Task InsertShopPriceDataAsync(string cookie, string url)
+        {
+            var requestFilePath = System.IO.Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "RequestJson", "ctGetHotelPriceCalendar.json");
+            if (!System.IO.File.Exists(requestFilePath)) return;
+
+            var dateStart = DateTime.Today;
+            var dateEnd = dateStart.AddMonths(1).AddDays(10);
+            var requestJson = System.IO.File.ReadAllText(requestFilePath);
+            requestJson = requestJson.Replace("$dateStart$", dateStart.ToString("yyyy-MM-dd")).Replace("$dateEnd$", dateEnd.ToString("yyyy-MM-dd"));
+
+            var now = DateTimeOffset.Now;
+            var insertDBdata = new System.Collections.Concurrent.ConcurrentBag<ShopPriceData>();
+            var tasks = GlobalData.HotelIds.Select(async item =>
+            {
+                var requestData = requestJson.Replace("$hotelIds$", item.id);
+
+                HotelPriceData? hotelPriceData = null;
+                try
+                {
+                    hotelPriceData = await HttpHelper.Post<HotelPriceData>(url, requestData, cookie);
+                }
+                catch (Exception)
+                {
+                    return;
+                }
+
+                if (hotelPriceData?.Data?.PriceCalendarInfos == null) return;
+
+                for (var isd = dateStart; isd < dateEnd; isd = isd.AddDays(1))
+                {
+                    var p = hotelPriceData.Data.PriceCalendarInfos.FirstOrDefault(i => i.Date == isd);
+                    if (p != null && p.MinPriceValue.HasValue)
+                    {
+                        insertDBdata.Add(new ShopPriceData()
+                        {
+                            ShopName = item.name,
+                            ShopId = item.id,
+                            Date = isd,
+                            InsertDate = now,
+                            Price = p.MinPriceValue.Value
+                        });
+                    }
+                }
+            });
+            await Task.WhenAll(tasks);
+
+            foreach (var item in insertDBdata)
+            {
+                await DBTools.Add(item);
+            }
         }
     }
     //创建Sheet和给单元格添加数据【基础1】

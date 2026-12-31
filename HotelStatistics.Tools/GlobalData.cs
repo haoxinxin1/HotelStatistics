@@ -8,12 +8,6 @@ namespace HotelStatistics.Tools
 {
     public static class GlobalData
     {
-#if DEBUG
-        public static string BaseServerUrl = "http://127.0.0.1:5093/";
-#else
-
-    public static string BaseServerUrl = "http://101.43.42.23:5001/";
-#endif
         public static (string name, string id)[] HotelIds = new (string, string)[]
         {
             ("北京王府井绿发智选假日酒店","112903238"),

@@ -17,27 +17,12 @@ namespace HotelStatistics.MacUI;
 
 public partial class App : Application
 {
+    public static Task<string> GetCookieValueCtrip()
+        => Task.FromResult(CookieStore.CookieCtrip.ToString());
 
-    private static string cookieValueCtrip = string.Empty;
-    private static string cookieValueXC = string.Empty;
+    public static Task<string> GetCookieValueXC()
+        => Task.FromResult(CookieStore.CookieXieCheng.ToString());
 
-
-    public static async Task<string> GetCookieValueCtrip()
-    {
-        if(!string.IsNullOrEmpty(cookieValueCtrip)) return cookieValueCtrip;
-        var data = await Tools.HttpHelper.Get<ResponseData<string>>($"{Tools.GlobalData.BaseServerUrl}cookie/ctrip");
-        if (data == null) return string.Empty;
-        if (data.Code == 0 && !string.IsNullOrEmpty(data.Data)) return data.Data;
-        return string.Empty;
-    }
-    public static async Task<string> GetCookieValueXC()
-    {
-        if(!string.IsNullOrEmpty(cookieValueXC)) return cookieValueXC;
-        var data=await Tools.HttpHelper.Get<ResponseData<string>>($"{Tools.GlobalData.BaseServerUrl}cookie/xiecheng");
-        if (data == null)return string.Empty;
-        if (data.Code == 0 &&!string.IsNullOrEmpty(data.Data)) return data.Data;
-        return string.Empty;
-    }
     public override void Initialize()
     {
         AvaloniaXamlLoader.Load(this);
